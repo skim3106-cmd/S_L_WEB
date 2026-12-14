@@ -1,0 +1,63 @@
+const CACHE_NAME = "s-l-web-v1";
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./about.html",
+  "./services.html",
+  "./projects.html",
+  "./gallery.html",
+  "./games.html",
+  "./tools.html",
+  "./tools.js",
+  "./stats.html",
+  "./updates.html",
+  "./contact.html",
+  "./offline.html",
+  "./styles.css",
+  "./offline.js"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((path) => new URL(path, self.registration.scope))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((cacheNames) => Promise.all(
+        cacheNames
+          .filter((name) => name.startsWith("s-l-web-") && name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cachedResponse = await cache.match(request, { ignoreSearch: true });
+    try {
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    } catch (error) {
+      if (cachedResponse) return cachedResponse;
+      if (request.mode === "navigate") {
+        const offlinePage = await cache.match(new URL("./offline.html", self.registration.scope));
+        if (offlinePage) return offlinePage;
+      }
+      throw error;
+    }
+  })());
+});

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tools | My Website</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="tools.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="projects.html">Projects</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="games.html">Games</a>
+        <a class="active" href="tools.html" aria-current="page">Tools</a>
+        <a href="stats.html">Stats</a>
+        <a href="updates.html">Updates</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <main class="tools-main">
+        <h1>Quick Tools</h1>
+        <p>Handy little tools that work right here in your browser, even offline.</p>
+
+        <div class="tools-grid">
+          <section class="tool-card calculator-card" aria-labelledby="calculatorHeading">
+            <h2 id="calculatorHeading">Calculator</h2>
+            <form id="calculatorForm">
+              <label class="sr-only" for="calculatorDisplay">Calculation</label>
+              <input
+                id="calculatorDisplay"
+                class="calculator-display"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="Try (12 + 8) / 4"
+                aria-describedby="calculatorMessage"
+              />
+              <div class="calculator-keys" aria-label="Calculator keys">
+                <button type="button" class="key-utility" data-action="clear">AC</button>
+                <button type="button" class="key-utility" data-action="delete" aria-label="Delete last character">DEL</button>
+                <button type="button" data-value="(">(</button>
+                <button type="button" data-value=")">)</button>
+                <button type="button" data-value="7">7</button>
+                <button type="button" data-value="8">8</button>
+                <button type="button" data-value="9">9</button>
+                <button type="button" class="key-operator" data-value="/">÷</button>
+                <button type="button" data-value="4">4</button>
+                <button type="button" data-value="5">5</button>
+                <button type="button" data-value="6">6</button>
+                <button type="button" class="key-operator" data-value="*">×</button>
+                <button type="button" data-value="1">1</button>
+                <button type="button" data-value="2">2</button>
+                <button type="button" data-value="3">3</button>
+                <button type="button" class="key-operator" data-value="-">−</button>
+                <button type="button" data-value="0">0</button>
+                <button type="button" data-value=".">.</button>
+                <button type="button" data-value="%">%</button>
+                <button type="button" class="key-operator" data-value="+">+</button>
+                <button type="submit" class="key-equals">Calculate</button>
+              </div>
+              <p id="calculatorMessage" class="tool-message" role="status" aria-live="polite">
+                Supports +, −, ×, ÷, %, and parentheses.
+              </p>
+            </form>
+          </section>
+
+          <section class="tool-card" aria-labelledby="converterHeading">
+            <h2 id="converterHeading">Unit converter</h2>
+            <label class="tool-label" for="converterValue">Value</label>
+            <input id="converterValue" class="tool-input" type="number" step="any" value="1" />
+            <label class="tool-label" for="converterType">Conversion</label>
+            <select id="converterType" class="tool-input">
+              <option value="km-mi">Kilometers → miles</option>
+              <option value="mi-km">Miles → kilometers</option>
+              <option value="kg-lb">Kilograms → pounds</option>
+              <option value="lb-kg">Pounds → kilograms</option>
+              <option value="c-f">Celsius → Fahrenheit</option>
+              <option value="f-c">Fahrenheit → Celsius</option>
+            </select>
+            <button type="button" id="convertButton">Convert</button>
+            <output id="converterResult" class="tool-result" aria-live="polite">1 km = 0.621371 mi</output>
+          </section>
+
+          <section class="tool-card" aria-labelledby="randomHeading">
+            <h2 id="randomHeading">Random number</h2>
+            <p>Pick a whole number between your limits.</p>
+            <div class="random-fields">
+              <div>
+                <label class="tool-label" for="randomMin">Minimum</label>
+                <input id="randomMin" class="tool-input" type="number" step="1" value="1" />
+              </div>
+              <div>
+                <label class="tool-label" for="randomMax">Maximum</label>
+                <input id="randomMax" class="tool-input" type="number" step="1" value="100" />
+              </div>
+            </div>
+            <button type="button" id="randomButton">Pick a number</button>
+            <output id="randomResult" class="tool-result" aria-live="polite">Your number will appear here.</output>
+            <p id="randomMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="stopwatchHeading">
+            <h2 id="stopwatchHeading">Stopwatch</h2>
+            <output id="stopwatchDisplay" class="tool-result tool-time" aria-live="off">00:00.00</output>
+            <div class="tool-actions">
+              <button type="button" id="stopwatchStart">Start</button>
+              <button type="button" id="stopwatchReset" class="button-secondary">Reset</button>
+            </div>
+          </section>
+
+          <section class="tool-card" aria-labelledby="timerHeading">
+            <h2 id="timerHeading">Countdown timer</h2>
+            <div class="random-fields">
+              <div>
+                <label class="tool-label" for="timerMinutes">Minutes</label>
+                <input id="timerMinutes" class="tool-input" type="number" min="0" max="999" step="1" value="5" />
+              </div>
+              <div>
+                <label class="tool-label" for="timerSeconds">Seconds</label>
+                <input id="timerSeconds" class="tool-input" type="number" min="0" max="59" step="1" value="0" />
+              </div>
+            </div>
+            <output id="timerDisplay" class="tool-result tool-time" aria-live="polite">05:00</output>
+            <div class="tool-actions">
+              <button type="button" id="timerStart">Start</button>
+              <button type="button" id="timerReset" class="button-secondary">Reset</button>
+            </div>
+          </section>
+
+          <section class="tool-card" aria-labelledby="passwordHeading">
+            <h2 id="passwordHeading">Password generator</h2>
+            <label class="tool-label" for="passwordLength">Length: <span id="passwordLengthValue">16</span></label>
+            <input id="passwordLength" class="tool-range" type="range" min="6" max="64" value="16" />
+            <label class="check-label"><input id="passwordUpper" type="checkbox" checked /> Uppercase letters</label>
+            <label class="check-label"><input id="passwordNumbers" type="checkbox" checked /> Numbers</label>
+            <label class="check-label"><input id="passwordSymbols" type="checkbox" checked /> Symbols</label>
+            <input id="passwordOutput" class="tool-input password-output" type="text" readonly aria-label="Generated password" />
+            <div class="tool-actions">
+              <button type="button" id="passwordGenerate">Generate</button>
+              <button type="button" id="passwordCopy" class="button-secondary">Copy</button>
+            </div>
+            <p id="passwordMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="textHeading">
+            <h2 id="textHeading">Text counter</h2>
+            <label class="tool-label" for="textInput">Text</label>
+            <textarea id="textInput" class="tool-textarea" rows="5" placeholder="Paste or type text here"></textarea>
+            <div class="text-stats" aria-live="polite">
+              <span><strong id="wordCount">0</strong> words</span>
+              <span><strong id="characterCount">0</strong> characters</span>
+              <span><strong id="lineCount">0</strong> lines</span>
+            </div>
+          </section>
+
+          <section class="tool-card" aria-labelledby="notepadHeading">
+            <h2 id="notepadHeading">Notepad</h2>
+            <label class="tool-label" for="notepadInput">Your notes</label>
+            <textarea
+              id="notepadInput"
+              class="tool-textarea notes-pad"
+              placeholder="Start typing — your notes save automatically in this browser."
+              aria-describedby="notepadMessage"
+            ></textarea>
+            <div class="tool-actions">
+              <button type="button" id="notepadClear" class="button-secondary">Clear notes</button>
+            </div>
+            <p id="notepadMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="jsonHeading">
+            <h2 id="jsonHeading">JSON formatter</h2>
+            <label class="tool-label" for="jsonInput">JSON to format or validate</label>
+            <textarea id="jsonInput" class="tool-textarea code-textarea" rows="5" spellcheck="false" placeholder='{"hello":"world"}'></textarea>
+            <div class="tool-actions">
+              <button type="button" id="jsonFormat">Format</button>
+              <button type="button" id="jsonMinify" class="button-secondary">Minify</button>
+            </div>
+            <label class="tool-label" for="jsonOutput">Result</label>
+            <textarea id="jsonOutput" class="tool-textarea code-textarea" rows="5" readonly aria-label="Formatted JSON result"></textarea>
+            <p id="jsonMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="base64Heading">
+            <h2 id="base64Heading">Base64 text converter</h2>
+            <label class="tool-label" for="base64Input">Text to encode or Base64 to decode</label>
+            <textarea id="base64Input" class="tool-textarea" rows="5" placeholder="Enter text here"></textarea>
+            <div class="tool-actions">
+              <button type="button" id="base64Encode">Encode</button>
+              <button type="button" id="base64Decode" class="button-secondary">Decode</button>
+            </div>
+            <label class="tool-label" for="base64Output">Result</label>
+            <textarea id="base64Output" class="tool-textarea code-textarea" rows="4" readonly aria-label="Base64 conversion result"></textarea>
+            <p id="base64Message" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="colorHeading">
+            <h2 id="colorHeading">Color picker</h2>
+            <label class="tool-label" for="colorInput">Choose a color</label>
+            <input id="colorInput" class="tool-color" type="color" value="#6750a4" />
+            <label class="tool-label" for="colorHex">HEX value</label>
+            <input id="colorHex" class="tool-input code-textarea" type="text" value="#6750a4" maxlength="7" spellcheck="false" autocomplete="off" />
+            <output id="colorRgb" class="tool-result code-textarea" aria-live="polite">RGB(103, 80, 164)</output>
+            <p id="colorMessage" class="tool-message" role="status" aria-live="polite">Change the picker or enter a 6-digit HEX value.</p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="launchpadHeading">
+            <h2 id="launchpadHeading">Launchpad script</h2>
+            <p>Access the <code>./mainpage</code> shell script from this page.</p>
+            <div class="tool-actions">
+              <a class="tool-link" href="./mainpage">Open script</a>
+              <a class="tool-link button-secondary" href="./mainpage" download="mainpage">Download</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

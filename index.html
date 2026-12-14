@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web Terminal | My Website</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
   </head>
 
   <body class="terminal-home">
@@ -17,6 +18,8 @@
         <a href="projects.html">Projects</a>
         <a href="gallery.html">Gallery</a>
         <a href="games.html">Games</a>
+        <a href="tools.html">Tools</a>
+        <a href="embed.html">Embeds</a>
         <a href="stats.html">Stats</a>
         <a href="updates.html">Updates</a>
         <a href="contact.html">Contact</a>
@@ -25,8 +28,46 @@
 
     <div class="content">
       <main>
-        <h1>Web Terminal</h1>
-        <p>Type <code>help</code> to explore the web terminal commands.</p>
+        <h1>My Website</h1>
+        <p>A little Android-inspired home for my projects and experiments.</p>
+        <section class="android-system-card" aria-labelledby="systemOverviewTitle">
+          <div class="android-system-heading">
+            <div>
+              <h2 id="systemOverviewTitle">Android system overview</h2>
+              <p>Device details reported by this browser</p>
+            </div>
+            <span class="android-system-badge">SYSTEM INFO</span>
+          </div>
+          <div class="android-info-grid">
+            <div class="android-info-item">
+              <span>Operating system</span>
+              <strong id="deviceOs">Checking…</strong>
+            </div>
+            <div class="android-info-item">
+              <span>Android version</span>
+              <strong id="androidVersion">Checking…</strong>
+            </div>
+            <div class="android-info-item">
+              <span>Device model</span>
+              <strong id="deviceModel">Checking…</strong>
+            </div>
+            <div class="android-info-item">
+              <span>Display</span>
+              <strong id="deviceDisplay">Checking…</strong>
+            </div>
+            <div class="android-info-item">
+              <span>Browser</span>
+              <strong id="deviceBrowser">Checking…</strong>
+            </div>
+            <div class="android-info-item">
+              <span>BIOS / firmware</span>
+              <strong>Not exposed to websites</strong>
+            </div>
+          </div>
+          <p class="android-system-note">Web pages cannot read a phone's BIOS, bootloader, or private hardware settings. Unavailable details are shown honestly.</p>
+        </section>
+        <h2>Web terminal</h2>
+        <p>Type <code>help</code> to explore the terminal commands.</p>
         <section class="terminal" aria-label="Interactive web terminal">
           <div class="terminal-titlebar" aria-hidden="true">
             <span class="terminal-dot"></span>
@@ -52,6 +93,11 @@
       const terminalForm = document.querySelector("#terminalForm");
       const terminalInput = document.querySelector("#terminalInput");
       const terminalOutput = document.querySelector("#terminalOutput");
+      const deviceOs = document.querySelector("#deviceOs");
+      const androidVersion = document.querySelector("#androidVersion");
+      const deviceModel = document.querySelector("#deviceModel");
+      const deviceDisplay = document.querySelector("#deviceDisplay");
+      const deviceBrowser = document.querySelector("#deviceBrowser");
       const commandHistory = [];
       const terminalStartedAt = Date.now();
       const sitePages = {
@@ -62,6 +108,9 @@
         projects: "projects.html",
         gallery: "gallery.html",
         games: "games.html",
+        tools: "tools.html",
+        embed: "embed.html",
+        embeds: "embed.html",
         stats: "stats.html",
         updates: "updates.html",
         contact: "contact.html"
@@ -91,6 +140,34 @@
         if (/iphone|ipad|ios/i.test(platform)) return "iOS";
         if (/linux/i.test(platform)) return "Linux";
         return "Unknown platform";
+      }
+
+      async function showDeviceInfo() {
+        const userAgent = navigator.userAgent;
+        const platform = navigator.userAgentData?.platform || navigator.platform || userAgent;
+        const isAndroid = /android/i.test(platform) || /android/i.test(userAgent);
+        const androidVersionMatch = userAgent.match(/Android\s([\d.]+)/i);
+        let modelMatch = userAgent.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?(?:;|\))/i);
+
+        deviceOs.textContent = isAndroid ? "Android" : getPlatformName();
+        androidVersion.textContent = isAndroid
+          ? androidVersionMatch ? `Android ${androidVersionMatch[1]}` : "Version hidden by browser"
+          : "Not an Android device";
+        deviceModel.textContent = isAndroid ? modelMatch?.[1]?.trim() || "Hidden by browser" : "Not reported";
+        deviceDisplay.textContent = `${screen.width} × ${screen.height}`;
+        deviceBrowser.textContent = getBrowserName();
+
+        if (isAndroid && navigator.userAgentData?.getHighEntropyValues) {
+          try {
+            const details = await navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]);
+            if (details.model) deviceModel.textContent = details.model;
+            if (!androidVersionMatch && details.platformVersion) {
+              androidVersion.textContent = `Version ${details.platformVersion}`;
+            }
+          } catch (error) {
+            console.info("Some optional device details are not available.", error);
+          }
+        }
       }
 
       function showNeofetch() {
@@ -128,6 +205,7 @@
 
       addTerminalLine("guest@web:~$ neofetch", "terminal-command");
       showNeofetch();
+      showDeviceInfo();
 
       terminalForm.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -179,7 +257,7 @@
             if (page) {
               window.location.href = page;
             } else {
-              addTerminalLine("Usage: open <page> (home, about, services, projects, gallery, games, stats, updates, contact)");
+              addTerminalLine("Usage: open <page> (home, about, services, projects, gallery, games, tools, stats, updates, contact)");
             }
             break;
           }

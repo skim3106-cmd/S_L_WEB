@@ -20,6 +20,134 @@ run_step() {
   python3 "$ROOT/terminal-ui.py" "$label" -- "$@"
 }
 
+select_menu() {
+  local -a menu_options=(
+    "RELEASE  |  Roll back latest publish"
+    "RELEASE  |  Publish the next version"
+    "BUILD    |  Edit website source"
+    "PAUSE    |  Drift through the starfield"
+    "COPILOT  |  Build an app from a prompt"
+    "COPILOT  |  Check usage and credits"
+    "EXIT     |  Leave the launchpad"
+  )
+  local count=${#menu_options[@]}
+  local selected=0 index key sequence drawn=0 padding text color
+  local screen_columns="${COLUMNS:-80}"
+
+  if [[ -t 1 && "${TERM:-dumb}" != "dumb" ]] && command -v tput >/dev/null 2>&1; then
+    screen_columns="$(tput cols 2>/dev/null || printf '80')"
+  fi
+  [[ "$screen_columns" =~ ^[0-9]+$ ]] || screen_columns=80
+
+  if [[ ! -t 0 || ! -t 1 || "${TERM:-dumb}" == "dumb" ]]; then
+    for index in "${!menu_options[@]}"; do
+      printf '  %d) %s\n' "$((index + 1))" "${menu_options[index]}"
+    done
+    read -r -p "Choose [1-$count]: " choice
+    return
+  fi
+
+  text="Use Up/Down arrows and Enter to choose; number keys also work."
+  padding=$(((screen_columns - ${#text}) / 2))
+  (( padding < 0 )) && padding=0
+  printf '%*s%s\n' "$padding" "" "$text"
+  while true; do
+    if (( drawn )); then
+      printf '\033[%dA' "$count"
+    fi
+    for index in "${!menu_options[@]}"; do
+      if (( index == selected )); then
+        text="> $((index + 1))) ${menu_options[index]}"
+        color="$CYAN"
+      else
+        text="  $((index + 1))) ${menu_options[index]}"
+        color=""
+      fi
+      padding=$(((screen_columns - ${#text}) / 2))
+      (( padding < 0 )) && padding=0
+      printf '\r\033[2K%*s%s%s%s\n' "$padding" "" "$color" "$text" "$RESET"
+    done
+    drawn=1
+
+    IFS= read -rsn1 key || fail "Could not read the menu selection."
+    case "$key" in
+      $'\x1b')
+        sequence=""
+        IFS= read -rsn1 -t 0.1 sequence || true
+        if [[ "$sequence" == "[" ]]; then
+          sequence=""
+          IFS= read -rsn1 -t 0.1 sequence || true
+          case "$sequence" in
+            A) selected=$((selected == 0 ? count - 1 : selected - 1)) ;;
+            B) selected=$(((selected + 1) % count)) ;;
+          esac
+        fi
+        ;;
+      ""|$'\n'|$'\r')
+        choice=$((selected + 1))
+        printf '\n'
+        return
+        ;;
+      [1-9])
+        if (( key <= count )); then
+          choice="$key"
+          printf '\n'
+          return
+        fi
+        ;;
+    esac
+  done
+}
+
+edit_ai_prompt() {
+  local prompt_file
+  prompt_file="$(mktemp "${TMPDIR:-/tmp}/sl-web-prompt.XXXXXX")"
+  trap 'rm -f "$prompt_file"' RETURN
+
+  cat <<'EOF'
+
+========================================
+          AI APP BUILDER
+========================================
+Describe the result, key files to change, and any visual or behavioral details.
+The editor opens below. Save with Ctrl+O, Enter, then Ctrl+X.
+
+EOF
+
+  while true; do
+    nano --linenumbers --softwrap "$prompt_file" || fail "The prompt editor did not exit successfully."
+    prompt="$(<"$prompt_file")"
+    prompt="${prompt#"${prompt%%[![:space:]]*}"}"
+    prompt="${prompt%"${prompt##*[![:space:]]}"}"
+    [[ -n "$prompt" ]] || fail "Enter a prompt for Copilot."
+
+    printf '\n'
+    printf '========================================\n'
+    printf '          READY TO BUILD\n'
+    printf '========================================\n'
+    while IFS= read -r prompt_line; do
+      printf '  %s\n' "$prompt_line"
+    done <<< "$prompt"
+    printf '\n'
+    read -r -p 'Start Copilot? [Y/e/c] (yes/edit/cancel): ' confirm
+    case "${confirm,,}" in
+      ""|y|yes)
+        return 0
+        ;;
+      e|edit)
+        continue
+        ;;
+      c|cancel|n|no)
+        printf 'Cancelled; no prompt was sent.\n'
+        exit 0
+        ;;
+      *)
+        printf 'Choose Y, e, or c.\n'
+        ;;
+    esac
+  done
+}
+
 remote_url="$(git config --get remote.origin.url)" || fail "A Git remote named origin is required."
 if [[ "$remote_url" =~ github\.com[:/]([^/]+)/([^/]+)(\.git)?$ ]]; then
   owner="${BASH_REMATCH[1]}"
@@ -34,9 +162,84 @@ else
   pages_url="https://${owner}.github.io/${repo}/"
 fi
 
-printf '========================================\n'
-printf '          S_L_WEB LAUNCHPAD\n'
-printf '========================================\n'
+FULLSCREEN=0
+SCREEN_ACTIVE=0
+SCREEN_ROWS=24
+SCREEN_COLUMNS=80
+SCREEN_PADDING=0
+if [[ -t 0 && -t 1 && "${TERM:-dumb}" != "dumb" ]]; then
+  FULLSCREEN=1
+  if read -r SCREEN_ROWS SCREEN_COLUMNS < <(stty size 2>/dev/null); then
+    [[ "$SCREEN_ROWS" =~ ^[0-9]+$ ]] || SCREEN_ROWS=24
+    [[ "$SCREEN_COLUMNS" =~ ^[0-9]+$ ]] || SCREEN_COLUMNS=80
+  fi
+  SCREEN_PADDING=$(((SCREEN_COLUMNS - 64) / 2))
+  (( SCREEN_PADDING < 0 )) && SCREEN_PADDING=0
+fi
+
+if [[ -t 1 && -z "${NO_COLOR+x}" && "${TERM:-dumb}" != "dumb" ]]; then
+  RESET=$'\033[0m'
+  BOLD=$'\033[1m'
+  DIM=$'\033[2m'
+  CYAN=$'\033[36m'
+  BLUE=$'\033[34m'
+  GREEN=$'\033[32m'
+  YELLOW=$'\033[33m'
+else
+  RESET=""
+  BOLD=""
+  DIM=""
+  CYAN=""
+  BLUE=""
+  GREEN=""
+  YELLOW=""
+fi
+
+leave_fullscreen() {
+  if (( SCREEN_ACTIVE )); then
+    printf '\033[?25h\033[?1049l'
+    SCREEN_ACTIVE=0
+  fi
+}
+
+trap leave_fullscreen EXIT
+
+latest_release="$(awk '/^## Updates$/ { in_updates=1; next } in_updates && /^- \*\*/ { print; exit }' README.md)"
+update_lines=()
+latest_version=""
+if [[ "$latest_release" =~ ^-\ \*\*([0-9]+\.[0-9]+\.[0-9]+)\*\* ]]; then
+  latest_version="${BASH_REMATCH[1]}"
+  update_file="update${latest_version}.txt"
+  if [[ -f "$update_file" ]]; then
+    mapfile -t update_lines < "$update_file"
+  fi
+fi
+
+if (( FULLSCREEN )); then
+  content_rows=23
+  if [[ -n "$latest_version" ]]; then
+    content_rows=$((content_rows + 1 + ${#update_lines[@]}))
+  fi
+  if [[ -n "${PUBLISH_RESULT_VERSION:-}" ]]; then
+    content_rows=$((content_rows + 2))
+  fi
+  top_padding=$(((SCREEN_ROWS - content_rows) / 2))
+  (( top_padding < 0 )) && top_padding=0
+  printf '\033[?1049h\033[2J\033[H\033[?25l'
+  SCREEN_ACTIVE=1
+  for ((line = 0; line < top_padding; line++)); do
+    printf '\n'
+  done
+fi
+
+branch="$(git branch --show-current)"
+changed_count="$(git status --porcelain | awk 'END { print NR + 0 }')"
+local_time="$(date '+%a, %b %d | %H:%M')"
+
+printf '\n%*s%s%s  +------------------------------------------------------------+%s\n' "$SCREEN_PADDING" "" "$BOLD" "$CYAN" "$RESET"
+printf '%*s  %s|%s %-58s %s|%s\n' "$SCREEN_PADDING" "" "$CYAN" "$RESET" "S_L_WEB // WEBSITE LAUNCHPAD" "$CYAN" "$RESET"
+printf '%*s  %s|%s %-58s %s|%s\n' "$SCREEN_PADDING" "" "$CYAN" "$RESET" "Your little control room for the web" "$CYAN" "$RESET"
+printf '%*s  %s+------------------------------------------------------------+%s\n' "$SCREEN_PADDING" "" "$CYAN" "$RESET"
 messages=(
   "Ready for liftoff?"
   "Fresh code, fresh possibilities."
@@ -45,36 +248,37 @@ messages=(
   "Small changes make a big difference."
 )
 message_index=$((RANDOM % ${#messages[@]}))
-printf '%s\n' "${messages[$message_index]}"
-printf 'GitHub Pages: %s\n' "$pages_url"
+printf '\n%*s  %s%s%s  %s|%s  %s\n' "$SCREEN_PADDING" "" "$GREEN" "${messages[$message_index]}" "$RESET" "$DIM" "$RESET" "$local_time"
+printf '%*s  %sLIVE SITE%s     %s%s%s\n' "$SCREEN_PADDING" "" "$BOLD" "$RESET" "$CYAN" "$pages_url" "$RESET"
+printf '%*s  %sGIT BRANCH%s    %s%s%s\n' "$SCREEN_PADDING" "" "$BOLD" "$RESET" "$BLUE" "${branch:-detached HEAD}" "$RESET"
+if (( changed_count == 0 )); then
+  printf '%*s  %sWORKSPACE%s     %sClean and ready%s\n' "$SCREEN_PADDING" "" "$BOLD" "$RESET" "$GREEN" "$RESET"
+else
+  printf '%*s  %sWORKSPACE%s     %s%d changed path(s); rollback needs a clean tree%s\n' \
+    "$SCREEN_PADDING" "" "$BOLD" "$RESET" "$YELLOW" "$changed_count" "$RESET"
+fi
 
 if [[ -n "${PUBLISH_RESULT_VERSION:-}" ]]; then
-  printf 'Just published: v%s (Pages may take a minute to update)\n' "$PUBLISH_RESULT_VERSION"
+  printf '\n%*s  %sPUBLISH COMPLETE%s  v%s is on its way to GitHub Pages.\n' \
+    "$SCREEN_PADDING" "" "$GREEN" "$RESET" "$PUBLISH_RESULT_VERSION"
   unset PUBLISH_RESULT_VERSION
 fi
 
-latest_release="$(awk '/^## Updates$/ { in_updates=1; next } in_updates && /^- \*\*/ { print; exit }' README.md)"
-if [[ "$latest_release" =~ ^-\ \*\*(1\.0\.0|1\.0\.1|1\.1\.0)\*\* ]]; then
-  latest_version="${BASH_REMATCH[1]}"
-  update_file="update${latest_version}.txt"
-  printf 'Latest update: v%s\n' "$latest_version"
-  if [[ -f "$update_file" ]]; then
-    while IFS= read -r line; do
-      printf '  %s\n' "$line"
-    done < "$update_file"
-  fi
+if [[ -n "$latest_version" ]]; then
+  printf '\n%*s  %sLATEST RELEASE%s  %sv%s%s\n' "$SCREEN_PADDING" "" "$BOLD" "$RESET" "$GREEN" "$latest_version" "$RESET"
+  printf '%*s  %s--------------------------------------------------------%s\n' "$SCREEN_PADDING" "" "$DIM" "$RESET"
+  for line in "${update_lines[@]}"; do
+    printf '%*s  %s\n' "$SCREEN_PADDING" "" "$line"
+  done
 else
-  printf 'Latest update: none published yet\n'
+  printf '\n%*s  %sLATEST RELEASE%s  No release published yet\n' "$SCREEN_PADDING" "" "$DIM" "$RESET"
 fi
 
 printf '\n'
-printf 'What would you like to do today?\n\n'
-printf '  1) Rewind the latest publish\n'
-printf '  2) Launch a new update\n'
-printf '  3) Edit website code in nano\n'
-printf '  4) Drift through the starfield screensaver\n'
-printf '  5) Exit and take a break\n'
-read -r -p 'Choose [1-5]: ' choice
+printf '%*s  %sCHOOSE YOUR NEXT MOVE%s\n' "$SCREEN_PADDING" "" "$BOLD" "$RESET"
+printf '%*s  %sUse arrow keys or a number, then press Enter.%s\n' "$SCREEN_PADDING" "" "$DIM" "$RESET"
+select_menu
+leave_fullscreen
 
 case "$choice" in
   1)
@@ -84,7 +288,7 @@ case "$choice" in
     [[ -z "$(git status --porcelain)" ]] || fail "The working tree must be clean before rolling back."
 
     latest_subject="$(git log -1 --format=%s)"
-    [[ "$latest_subject" =~ ^Publish\ v(1\.0\.0|1\.0\.1|1\.1\.0)\ update$ ]] \
+    [[ "$latest_subject" =~ ^Publish\ v[0-9]+\.[0-9]+\.[0-9]+\ update$ ]] \
       || fail "The latest commit was not created by ./publish; refusing to roll back unrelated work."
     version="${latest_subject#Publish v}"
     version="${version% update}"
@@ -114,6 +318,8 @@ case "$choice" in
       projects.html
       gallery.html
       games.html
+      tools.html
+      tools.js
       stats.html
       updates.html
       contact.html
@@ -143,9 +349,27 @@ case "$choice" in
     exec "$ROOT/mainpage"
     ;;
   5)
+    command -v copilot >/dev/null 2>&1 || fail "Install the GitHub Copilot CLI to use the AI editor."
+    edit_ai_prompt
+    printf '\nStarting Copilot in this website folder. Review its work and permission requests.\n'
+    if ! copilot --banner -C "$ROOT" --interactive "$prompt"; then
+      printf 'Copilot exited with an error; returning to the launchpad.\n' >&2
+    fi
+    exec "$ROOT/mainpage"
+    ;;
+  6)
+    command -v copilot >/dev/null 2>&1 || fail "Install the GitHub Copilot CLI to check Copilot usage."
+    printf 'Starting Copilot CLI. Enter /usage to view your account plan usage and reset date.\n'
+    printf 'The usage view may show credits or premium requests, depending on your plan.\n'
+    if ! copilot; then
+      printf 'Copilot CLI exited with an error; returning to the launchpad.\n' >&2
+    fi
+    exec "$ROOT/mainpage"
+    ;;
+  7)
     printf 'Exited without changes.\n'
     ;;
   *)
-    fail "Choose 1, 2, 3, 4, or 5."
+    fail "Choose a number from 1 to 7."
     ;;
 esac

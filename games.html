@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Games</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -16,6 +17,8 @@
         <a href="projects.html">Projects</a>
         <a href="gallery.html">Gallery</a>
         <a class="active" href="games.html">Games</a>
+        <a href="tools.html">Tools</a>
+        <a href="embed.html">Embeds</a>
         <a href="stats.html">Stats</a>
         <a href="updates.html">Updates</a>
         <a href="contact.html">Contact</a>
@@ -25,13 +28,15 @@
     <div class="content">
       <main class="games-main">
         <h1>Starter Arcade</h1>
-        <p>Use the buttons or arrow keys to play.</p>
+        <p>Use the buttons or arrow keys to play. Games work offline after your first visit; music needs internet.</p>
 
         <div class="game-tabs" aria-label="Game selection">
           <button type="button" class="active" data-game="snake">Snake</button>
           <button type="button" data-game="runner">Geometry Runner</button>
           <button type="button" data-game="pong">Pong</button>
           <button type="button" data-game="reaction">Reaction Test</button>
+          <button type="button" data-game="tic-tac-toe">Tic-Tac-Toe</button>
+          <button type="button" data-game="memory">Memory Match</button>
         </div>
 
         <section class="game-panel active" id="snake" aria-label="Snake game">
@@ -68,8 +73,31 @@
           <button type="button" id="reactionStart">Start</button>
         </section>
 
+        <section class="game-panel" id="tic-tac-toe" aria-label="Tic-Tac-Toe">
+          <div class="tic-tac-toe-board" id="ticTacToeBoard" aria-label="Tic-Tac-Toe board">
+            <button type="button" data-tic-cell="0" aria-label="Empty cell 1"></button>
+            <button type="button" data-tic-cell="1" aria-label="Empty cell 2"></button>
+            <button type="button" data-tic-cell="2" aria-label="Empty cell 3"></button>
+            <button type="button" data-tic-cell="3" aria-label="Empty cell 4"></button>
+            <button type="button" data-tic-cell="4" aria-label="Empty cell 5"></button>
+            <button type="button" data-tic-cell="5" aria-label="Empty cell 6"></button>
+            <button type="button" data-tic-cell="6" aria-label="Empty cell 7"></button>
+            <button type="button" data-tic-cell="7" aria-label="Empty cell 8"></button>
+            <button type="button" data-tic-cell="8" aria-label="Empty cell 9"></button>
+          </div>
+          <div class="game-status" id="ticTacToeStatus">Press New Game</div>
+          <button type="button" id="ticTacToeStart">New Game</button>
+        </section>
+
+        <section class="game-panel" id="memory" aria-label="Memory Match">
+          <div class="memory-board" id="memoryBoard" aria-label="Memory cards"></div>
+          <div class="game-status" id="memoryStatus">Find all six pairs</div>
+          <button type="button" id="memoryStart">New Game</button>
+        </section>
+
         <section class="spotify-section" aria-label="Spotify player">
           <h2>Music</h2>
+          <p>The Spotify player needs an internet connection.</p>
           <iframe
             title="Spotify music player"
             src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M"
@@ -349,6 +377,141 @@
         reactionZone.style.background = "#4f46e5";
       });
 
+      // Tic-Tac-Toe
+      const ticTacToeCells = Array.from(document.querySelectorAll("[data-tic-cell]"));
+      const ticTacToeStatus = document.getElementById("ticTacToeStatus");
+      const ticTacToeWins = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      let ticTacToeBoard, ticTacToeTurn, ticTacToeFinished;
+
+      function resetTicTacToe() {
+        ticTacToeBoard = Array(9).fill("");
+        ticTacToeTurn = "X";
+        ticTacToeFinished = false;
+        ticTacToeCells.forEach((cell, index) => {
+          cell.textContent = "";
+          cell.disabled = false;
+          cell.setAttribute("aria-label", `Empty cell ${index + 1}`);
+        });
+        ticTacToeStatus.textContent = "X's turn";
+      }
+
+      function playTicTacToe(index) {
+        if (ticTacToeFinished || ticTacToeBoard[index]) return;
+
+        ticTacToeBoard[index] = ticTacToeTurn;
+        ticTacToeCells[index].textContent = ticTacToeTurn;
+        ticTacToeCells[index].setAttribute("aria-label", `${ticTacToeTurn}, cell ${index + 1}`);
+        const winner = ticTacToeWins.some((line) => line.every((cell) => ticTacToeBoard[cell] === ticTacToeTurn));
+
+        if (winner) {
+          ticTacToeStatus.textContent = `${ticTacToeTurn} wins!`;
+          ticTacToeFinished = true;
+          ticTacToeCells.forEach((cell) => cell.disabled = true);
+          return;
+        }
+        if (ticTacToeBoard.every(Boolean)) {
+          ticTacToeStatus.textContent = "It's a draw!";
+          ticTacToeFinished = true;
+          ticTacToeCells.forEach((cell) => cell.disabled = true);
+          return;
+        }
+
+        ticTacToeTurn = ticTacToeTurn === "X" ? "O" : "X";
+        ticTacToeStatus.textContent = `${ticTacToeTurn}'s turn`;
+      }
+
+      ticTacToeCells.forEach((cell) => {
+        cell.addEventListener("click", () => playTicTacToe(Number(cell.dataset.ticCell)));
+      });
+      document.getElementById("ticTacToeStart").addEventListener("click", resetTicTacToe);
+      resetTicTacToe();
+
+      // Memory Match
+      const memoryBoard = document.getElementById("memoryBoard");
+      const memoryStatus = document.getElementById("memoryStatus");
+      const memorySymbols = ["SUN", "MOON", "STAR", "TREE", "FISH", "CAR"];
+      let memoryDeck = [];
+      let memoryOpenCards = [];
+      let memoryMatched = new Set();
+      let memoryLocked = false;
+      let memoryHideTimer;
+
+      function updateMemoryStatus() {
+        const pairsFound = memoryMatched.size / 2;
+        memoryStatus.textContent = pairsFound === memorySymbols.length
+          ? "You found every pair!"
+          : `Pairs found: ${pairsFound} / ${memorySymbols.length}`;
+      }
+
+      function turnMemoryCardsDown() {
+        memoryOpenCards.forEach(({ button }) => {
+          button.textContent = "?";
+          button.setAttribute("aria-label", "Hidden card");
+          button.classList.remove("revealed");
+        });
+        memoryOpenCards = [];
+        memoryLocked = false;
+        updateMemoryStatus();
+      }
+
+      function flipMemoryCard(button, index) {
+        if (memoryLocked || memoryMatched.has(index) || memoryOpenCards.some((card) => card.index === index)) return;
+
+        button.textContent = memoryDeck[index];
+        button.setAttribute("aria-label", `Card ${memoryDeck[index]}`);
+        button.classList.add("revealed");
+        memoryOpenCards.push({ button, index });
+        if (memoryOpenCards.length < 2) return;
+
+        const [first, second] = memoryOpenCards;
+        if (memoryDeck[first.index] === memoryDeck[second.index]) {
+          memoryMatched.add(first.index);
+          memoryMatched.add(second.index);
+          first.button.classList.add("matched");
+          second.button.classList.add("matched");
+          first.button.setAttribute("aria-label", `Matched ${memoryDeck[first.index]}`);
+          second.button.setAttribute("aria-label", `Matched ${memoryDeck[second.index]}`);
+          memoryOpenCards = [];
+          updateMemoryStatus();
+          return;
+        }
+
+        memoryLocked = true;
+        memoryStatus.textContent = "Not a match. Try again.";
+        memoryHideTimer = setTimeout(turnMemoryCardsDown, 750);
+      }
+
+      function startMemoryGame() {
+        clearTimeout(memoryHideTimer);
+        memoryDeck = [...memorySymbols, ...memorySymbols];
+        for (let index = memoryDeck.length - 1; index > 0; index--) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [memoryDeck[index], memoryDeck[otherIndex]] = [memoryDeck[otherIndex], memoryDeck[index]];
+        }
+        memoryOpenCards = [];
+        memoryMatched = new Set();
+        memoryLocked = false;
+        memoryBoard.replaceChildren();
+
+        memoryDeck.forEach((symbol, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "memory-card";
+          card.textContent = "?";
+          card.setAttribute("aria-label", `Hidden card ${index + 1}`);
+          card.addEventListener("click", () => flipMemoryCard(card, index));
+          memoryBoard.append(card);
+        });
+        updateMemoryStatus();
+      }
+
+      document.getElementById("memoryStart").addEventListener("click", startMemoryGame);
+      startMemoryGame();
+
       document.addEventListener("keydown", (event) => {
         const keyDirections = {
           ArrowUp: "up",
@@ -358,7 +521,7 @@
         };
         const activePanel = document.querySelector(".game-panel.active");
 
-        if (keyDirections[event.key]) {
+        if (keyDirections[event.key] && (activePanel.id === "snake" || activePanel.id === "pong")) {
           event.preventDefault();
           if (activePanel.id === "snake") {
             setSnakeDirection(keyDirections[event.key]);
@@ -367,7 +530,7 @@
             pongPaddleMove = event.key === "ArrowUp" ? -7 : 7;
           }
         }
-        if (event.key === " " || (event.key === "ArrowUp" && activePanel.id === "runner")) {
+        if (activePanel.id === "runner" && (event.key === " " || event.key === "ArrowUp")) {
           event.preventDefault();
           jumpRunner();
         }

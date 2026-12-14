@@ -25,17 +25,31 @@ branch="$(git branch --show-current)"
 git remote get-url origin >/dev/null 2>&1 || fail "A Git remote named origin is required."
 git diff --cached --quiet || fail "There are already staged changes. Commit or unstage them before publishing."
 
-printf 'Choose the update version:\n'
-printf '  1) 1.0.0 - initial release\n'
-printf '  2) 1.0.1 - patch fix\n'
-printf '  3) 1.1.0 - changes and updates\n'
-read -r -p 'Version [1-3]: ' choice
-case "$choice" in
-  1|1.0.0) version="1.0.0" ;;
-  2|1.0.1) version="1.0.1" ;;
-  3|1.1.0) version="1.1.0" ;;
-  *) fail "Choose 1, 2, or 3." ;;
-esac
+latest_release="$(awk '/^## Updates$/ { in_updates=1; next } in_updates && /^- \*\*/ { print; exit }' README.md)"
+if [[ "$latest_release" =~ ^-\ \*\*([0-9]+)\.([0-9]+)\.([0-9]+)\*\* ]]; then
+  major="${BASH_REMATCH[1]}"
+  minor="${BASH_REMATCH[2]}"
+  patch="${BASH_REMATCH[3]}"
+  patch_version="${major}.${minor}.$((10#$patch + 1))"
+  minor_version="${major}.$((10#$minor + 1)).0"
+
+  printf 'Latest published version: %s.%s.%s\n' "$major" "$minor" "$patch"
+  printf 'Choose the update type:\n'
+  printf '  1) Patch fix -> %s\n' "$patch_version"
+  printf '  2) Minor update -> %s\n' "$minor_version"
+  read -r -p 'Update type [1-2]: ' choice
+  case "$choice" in
+    1) version="$patch_version" ;;
+    2) version="$minor_version" ;;
+    *) fail "Choose 1 for a patch or 2 for a minor update." ;;
+  esac
+else
+  printf 'No previous release found. The first release will be 1.0.0.\n'
+  read -r -p 'Start the first release? [Y/n] ' choice
+  [[ -z "$choice" || "$choice" == "y" || "$choice" == "Y" ]] \
+    || { printf 'Cancelled; no files changed.\n'; exit 0; }
+  version="1.0.0"
+fi
 
 update_file="update${version}.txt"
 printf 'Write one change per line in %s; long lines wrap and line numbers are on.\n' "$update_file"
@@ -96,13 +110,18 @@ git add -- \
   games.html \
   index.html \
   mainpage \
+  offline.html \
+  offline.js \
   projects.html \
   publish \
   screensaver.py \
   services.html \
   stats.html \
   styles.css \
+  service-worker.js \
   terminal-ui.py \
+  tools.html \
+  tools.js \
   "$update_file" \
   updates.html
 

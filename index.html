@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <body>
+  <body class="terminal-home">
     <aside class="sidebar">
       <a class="brand" href="index.html">My Website</a>
       <nav aria-label="Main navigation">
@@ -26,7 +26,7 @@
     <div class="content">
       <main>
         <h1>Web Terminal</h1>
-        <p>Run <code>neofetch</code> to see browser and display information.</p>
+        <p>Type <code>help</code> to explore the web terminal commands.</p>
         <section class="terminal" aria-label="Interactive web terminal">
           <div class="terminal-titlebar" aria-hidden="true">
             <span class="terminal-dot"></span>
@@ -52,6 +52,20 @@
       const terminalForm = document.querySelector("#terminalForm");
       const terminalInput = document.querySelector("#terminalInput");
       const terminalOutput = document.querySelector("#terminalOutput");
+      const commandHistory = [];
+      const terminalStartedAt = Date.now();
+      const sitePages = {
+        home: "index.html",
+        index: "index.html",
+        about: "about.html",
+        services: "services.html",
+        projects: "projects.html",
+        gallery: "gallery.html",
+        games: "games.html",
+        stats: "stats.html",
+        updates: "updates.html",
+        contact: "contact.html"
+      };
 
       function addTerminalLine(text, className = "terminal-line") {
         const line = document.createElement("p");
@@ -122,6 +136,8 @@
 
         addTerminalLine(`guest@web:~$ ${command}`, "terminal-command");
         terminalInput.value = "";
+        commandHistory.push(command);
+        if (commandHistory.length > 50) commandHistory.shift();
 
         const [name, ...args] = command.split(/\s+/);
         switch (name.toLowerCase()) {
@@ -129,7 +145,7 @@
             showNeofetch();
             break;
           case "help":
-            addTerminalLine("Available commands: neofetch, help, clear, echo, date");
+            addTerminalLine("Commands: neofetch, help, clear, echo <text>, date, whoami, pwd, ls, history, uptime, open <page>");
             break;
           case "clear":
             terminalOutput.replaceChildren();
@@ -140,6 +156,33 @@
           case "date":
             addTerminalLine(new Date().toString());
             break;
+          case "whoami":
+            addTerminalLine("guest");
+            break;
+          case "pwd":
+            addTerminalLine("/home/guest");
+            break;
+          case "ls":
+            addTerminalLine(Object.values(sitePages).filter((page, index, pages) => pages.indexOf(page) === index).join("  "));
+            break;
+          case "history":
+            commandHistory.forEach((entry, index) => addTerminalLine(`${index + 1}  ${entry}`));
+            break;
+          case "uptime": {
+            const seconds = Math.floor((Date.now() - terminalStartedAt) / 1000);
+            addTerminalLine(`Web terminal active for ${seconds} second${seconds === 1 ? "" : "s"}`);
+            break;
+          }
+          case "open": {
+            const requestedPage = args[0]?.toLowerCase().replace(/\.html$/, "");
+            const page = sitePages[requestedPage];
+            if (page) {
+              window.location.href = page;
+            } else {
+              addTerminalLine("Usage: open <page> (home, about, services, projects, gallery, games, stats, updates, contact)");
+            }
+            break;
+          }
           default:
             addTerminalLine(`${name}: command not found. Type "help" for available commands.`);
         }

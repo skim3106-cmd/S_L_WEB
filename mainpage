@@ -10,13 +10,71 @@ fail() {
 }
 
 command -v git >/dev/null 2>&1 || fail "Git is required."
+command -v python3 >/dev/null 2>&1 || fail "Python 3 is required."
+command -v nano >/dev/null 2>&1 || fail "nano is required."
 git rev-parse --show-toplevel >/dev/null 2>&1 || fail "Run this menu inside the website repository."
 
-printf 'Website publishing menu\n'
-printf '  1) Roll back the latest publish\n'
-printf '  2) Publish an update\n'
-printf '  3) Exit\n'
-read -r -p 'Choose [1-3]: ' choice
+run_step() {
+  local label="$1"
+  shift
+  python3 "$ROOT/terminal-ui.py" "$label" -- "$@"
+}
+
+remote_url="$(git config --get remote.origin.url)" || fail "A Git remote named origin is required."
+if [[ "$remote_url" =~ github\.com[:/]([^/]+)/([^/]+)(\.git)?$ ]]; then
+  owner="${BASH_REMATCH[1]}"
+  repo="${BASH_REMATCH[2]%.git}"
+else
+  fail "Could not determine the GitHub Pages URL from the origin remote."
+fi
+
+if [[ "${repo,,}" == "${owner,,}.github.io" ]]; then
+  pages_url="https://${owner}.github.io/"
+else
+  pages_url="https://${owner}.github.io/${repo}/"
+fi
+
+printf '========================================\n'
+printf '          S_L_WEB LAUNCHPAD\n'
+printf '========================================\n'
+messages=(
+  "Ready for liftoff?"
+  "Fresh code, fresh possibilities."
+  "Your next great update starts here."
+  "Welcome back, builder!"
+  "Small changes make a big difference."
+)
+message_index=$((RANDOM % ${#messages[@]}))
+printf '%s\n' "${messages[$message_index]}"
+printf 'GitHub Pages: %s\n' "$pages_url"
+
+if [[ -n "${PUBLISH_RESULT_VERSION:-}" ]]; then
+  printf 'Just published: v%s (Pages may take a minute to update)\n' "$PUBLISH_RESULT_VERSION"
+  unset PUBLISH_RESULT_VERSION
+fi
+
+latest_release="$(awk '/^## Updates$/ { in_updates=1; next } in_updates && /^- \*\*/ { print; exit }' README.md)"
+if [[ "$latest_release" =~ ^-\ \*\*(1\.0\.0|1\.0\.1|1\.1\.0)\*\* ]]; then
+  latest_version="${BASH_REMATCH[1]}"
+  update_file="update${latest_version}.txt"
+  printf 'Latest update: v%s\n' "$latest_version"
+  if [[ -f "$update_file" ]]; then
+    while IFS= read -r line; do
+      printf '  %s\n' "$line"
+    done < "$update_file"
+  fi
+else
+  printf 'Latest update: none published yet\n'
+fi
+
+printf '\n'
+printf 'What would you like to do today?\n\n'
+printf '  1) Rewind the latest publish\n'
+printf '  2) Launch a new update\n'
+printf '  3) Edit website code in nano\n'
+printf '  4) Drift through the starfield screensaver\n'
+printf '  5) Exit and take a break\n'
+read -r -p 'Choose [1-5]: ' choice
 
 case "$choice" in
   1)
@@ -33,24 +91,61 @@ case "$choice" in
     read -r -p "Revert the latest v$version publish and push the rollback? [y/N] " confirm
     [[ "$confirm" == "y" || "$confirm" == "Y" ]] || { printf 'Cancelled; no files changed.\n'; exit 0; }
 
-    if ! git revert --no-commit HEAD; then
+    if ! run_step "Rewinding v$version" git revert --no-commit HEAD; then
       fail "Rollback conflicted. Resolve the conflicts or run 'git revert --abort'."
     fi
-    git commit \
+    run_step "Saving the rollback" git commit \
       -m "Rollback v$version update" \
       -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
-    if ! git push origin main; then
+    if ! run_step "Sending rollback to GitHub" git push origin main; then
       fail "Rollback commit created locally, but push failed. Resolve the push issue and run git push origin main."
     fi
-    printf 'Rolled back v%s. GitHub Actions will deploy the previous site state.\n' "$version"
+    printf 'Rewind complete! GitHub Pages will restore the previous site.\n'
+    exec "$ROOT/mainpage"
     ;;
   2)
     exec "$ROOT/publish"
     ;;
   3)
+    edit_files=(
+      index.html
+      about.html
+      services.html
+      projects.html
+      gallery.html
+      games.html
+      stats.html
+      updates.html
+      contact.html
+      styles.css
+      README.md
+      publish
+      mainpage
+      screensaver.py
+      terminal-ui.py
+    )
+    printf 'Choose a file to edit:\n'
+    for index in "${!edit_files[@]}"; do
+      printf '  %d) %s\n' "$((index + 1))" "${edit_files[$index]}"
+    done
+    read -r -p 'File number: ' file_choice
+    [[ "$file_choice" =~ ^[0-9]+$ ]] || fail "Enter a file number from the list."
+    file_index=$((file_choice - 1))
+    (( file_index >= 0 && file_index < ${#edit_files[@]} )) || fail "That file number is not in the list."
+    file="${edit_files[$file_index]}"
+    printf 'Opening %s in nano. Save with Ctrl+O, then exit with Ctrl+X.\n' "$file"
+    nano --linenumbers --softwrap "$file" || fail "nano did not exit successfully."
+    printf 'Back to the launchpad.\n'
+    exec "$ROOT/mainpage"
+    ;;
+  4)
+    python3 "$ROOT/screensaver.py"
+    exec "$ROOT/mainpage"
+    ;;
+  5)
     printf 'Exited without changes.\n'
     ;;
   *)
-    fail "Choose 1, 2, or 3."
+    fail "Choose 1, 2, 3, 4, or 5."
     ;;
 esac

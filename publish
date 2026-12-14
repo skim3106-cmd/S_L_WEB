@@ -14,6 +14,12 @@ command -v python3 >/dev/null 2>&1 || fail "Python 3 is required."
 command -v nano >/dev/null 2>&1 || fail "nano is required."
 git rev-parse --show-toplevel >/dev/null 2>&1 || fail "Run this script inside the website repository."
 
+run_step() {
+  local label="$1"
+  shift
+  python3 "$ROOT/terminal-ui.py" "$label" -- "$@"
+}
+
 branch="$(git branch --show-current)"
 [[ "$branch" == "main" ]] || fail "Switch to the main branch before publishing (current branch: ${branch:-detached HEAD})."
 git remote get-url origin >/dev/null 2>&1 || fail "A Git remote named origin is required."
@@ -32,8 +38,9 @@ case "$choice" in
 esac
 
 update_file="update${version}.txt"
-printf 'Enter the update description in %s. Save and exit nano to continue.\n' "$update_file"
-nano "$update_file" || fail "nano did not exit successfully."
+printf 'Write one change per line in %s; long lines wrap and line numbers are on.\n' "$update_file"
+printf 'In nano, press Ctrl+O to save, Enter to confirm, then Ctrl+X to exit.\n'
+nano --linenumbers --softwrap "$update_file" || fail "nano did not exit successfully."
 [[ -f "$update_file" ]] || fail "No update description file was saved."
 release_note="$(<"$update_file")"
 [[ -n "${release_note//[[:space:]]/}" ]] || fail "The update description cannot be empty."
@@ -91,18 +98,23 @@ git add -- \
   mainpage \
   projects.html \
   publish \
+  screensaver.py \
   services.html \
   stats.html \
   styles.css \
+  terminal-ui.py \
   "$update_file" \
   updates.html
 
 git diff --cached --quiet && fail "Nothing to commit."
-git commit \
+run_step "Packing v$version into the launch rocket" git commit \
   -m "Publish v$version update" \
   -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
-if ! git push origin main; then
+if ! run_step "Sending v$version to GitHub" git push origin main; then
   fail "Commit created locally, but push failed. Resolve the push issue and run git push origin main."
 fi
 
-printf 'Published v%s. GitHub Actions will deploy the site to Pages.\n' "$version"
+if [[ -t 1 ]]; then
+  printf '\033[2J\033[H'
+fi
+PUBLISH_RESULT_VERSION="$version" exec "$ROOT/mainpage"

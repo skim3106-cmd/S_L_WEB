@@ -279,6 +279,41 @@ button:hover {
   color: #e2e8f0;
 }
 
+.terminal-home .content {
+  display: flex;
+  height: 100vh;
+  min-height: 0;
+  padding: 24px;
+}
+
+.terminal-home main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+}
+
+.terminal-home main h1 {
+  margin-top: 0;
+}
+
+.terminal-home .terminal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 12px;
+}
+
+.terminal-home .terminal-screen {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
 .updates-list {
   display: grid;
   gap: 12px;
@@ -325,6 +360,20 @@ button:hover {
   .content {
     margin-left: 0;
     padding: 20px;
+  }
+
+  .terminal-home .content {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .terminal-home main {
+    min-height: calc(100vh - 40px);
+  }
+
+  .terminal-home .terminal {
+    min-height: 55vh;
   }
 
   .terminal-neofetch {

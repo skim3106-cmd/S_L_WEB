@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Embed Studio | My Website</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="projects.html">Projects</a>
+        <a href="showcase.html">Showcase</a>
+        <a href="games.html">Games</a>
+        <a href="tools.html">Tools</a>
+        <a class="active" href="embed.html" aria-current="page">Embeds</a>
+        <a href="updates.html">Updates</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <main class="tools-main">
+        <h1>Embed Studio</h1>
+        <p>Paste HTML embed code, preview it, and generate a responsive snippet to share.</p>
+
+        <section class="tool-card embed-editor" aria-labelledby="embedEditorHeading">
+          <h2 id="embedEditorHeading">Your embed</h2>
+          <label class="tool-label" for="embedInput">Paste HTML embed code</label>
+          <textarea
+            id="embedInput"
+            class="tool-textarea code-textarea"
+            rows="9"
+            spellcheck="false"
+            placeholder="<iframe src=&quot;https://example.com&quot; title=&quot;My embed&quot;></iframe>"
+            aria-describedby="embedSafetyNote"
+          ></textarea>
+          <div class="embed-settings">
+            <label class="tool-label" for="embedHeight">
+              Preview height: <output id="embedHeightValue" for="embedHeight">360px</output>
+            </label>
+            <input id="embedHeight" class="tool-range" type="range" min="160" max="720" step="20" value="360" />
+          </div>
+          <p id="embedSafetyNote" class="tool-message">
+            Preview runs in a sandboxed frame. Scripts and some embedded features may be restricted.
+            Only paste code you trust.
+          </p>
+          <div class="tool-actions">
+            <button type="button" id="previewEmbed">Show preview</button>
+            <button type="button" id="clearEmbed" class="button-secondary">Clear</button>
+          </div>
+          <p id="embedMessage" class="tool-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="tool-card embed-showcase" aria-labelledby="embedPreviewHeading">
+          <div class="embed-section-heading">
+            <div>
+              <h2 id="embedPreviewHeading">Showcase preview</h2>
+              <p>Your HTML renders inside an isolated sandbox.</p>
+            </div>
+            <span class="embed-live-badge">LIVE PREVIEW</span>
+          </div>
+          <div class="embed-preview">
+            <iframe
+              id="embedPreview"
+              title="Sandboxed embed preview"
+              sandbox="allow-scripts allow-presentation"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="no-referrer"
+            ></iframe>
+          </div>
+        </section>
+
+        <section class="tool-card" aria-labelledby="embedCodeHeading">
+          <h2 id="embedCodeHeading">Generated embed code</h2>
+          <p>Copy this iframe into a page that supports HTML embeds.</p>
+          <label class="sr-only" for="embedOutput">Generated iframe code</label>
+          <textarea
+            id="embedOutput"
+            class="tool-textarea code-textarea"
+            rows="7"
+            readonly
+            spellcheck="false"
+            placeholder="Your responsive iframe code will appear here."
+          ></textarea>
+          <div class="tool-actions">
+            <button type="button" id="copyEmbed" class="button-secondary">Copy embed code</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const embedInput = document.querySelector("#embedInput");
+      const embedHeight = document.querySelector("#embedHeight");
+      const embedHeightValue = document.querySelector("#embedHeightValue");
+      const previewFrame = document.querySelector("#embedPreview");
+      const embedOutput = document.querySelector("#embedOutput");
+      const embedMessage = document.querySelector("#embedMessage");
+
+      function makePreviewDocument(markup) {
+        return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>body{margin:0;padding:16px;font:16px system-ui,sans-serif;color:#1d1b20}img,iframe,video{max-width:100%}</style>
+</head>
+<body>${markup}</body>
+</html>`;
+      }
+
+      function escapeAttribute(value) {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderEmbed() {
+        const markup = embedInput.value.trim();
+        if (!markup) {
+          embedMessage.textContent = "Paste some HTML before showing the preview.";
+          embedInput.focus();
+          return;
+        }
+
+        const height = Number(embedHeight.value);
+        const previewDocument = makePreviewDocument(markup);
+        previewFrame.style.height = `${height}px`;
+        previewFrame.srcdoc = previewDocument;
+        embedOutput.value = `<iframe
+  title="Embedded showcase"
+  srcdoc="${escapeAttribute(previewDocument)}"
+  style="display:block;width:100%;height:${height}px;border:0"
+  sandbox="allow-scripts allow-presentation"
+  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+  referrerpolicy="no-referrer"
+  loading="lazy"
+></iframe>`;
+        embedMessage.textContent = "Preview ready. Copy the generated code to reuse this embed.";
+      }
+
+      document.querySelector("#previewEmbed").addEventListener("click", renderEmbed);
+      embedHeight.addEventListener("input", () => {
+        embedHeightValue.textContent = `${embedHeight.value}px`;
+        if (embedInput.value.trim()) renderEmbed();
+      });
+
+      document.querySelector("#clearEmbed").addEventListener("click", () => {
+        embedInput.value = "";
+        embedOutput.value = "";
+        previewFrame.removeAttribute("srcdoc");
+        embedMessage.textContent = "Embed cleared.";
+        embedInput.focus();
+      });
+
+      document.querySelector("#copyEmbed").addEventListener("click", async () => {
+        if (!embedOutput.value) {
+          embedMessage.textContent = "Show a preview first to generate embed code.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(embedOutput.value);
+          embedMessage.textContent = "Embed code copied.";
+        } catch {
+          embedOutput.focus();
+          embedOutput.select();
+          embedMessage.textContent = "Code selected. Press Ctrl+C (or Command+C) to copy.";
+        }
+      });
+    </script>
+  </body>
+</html>

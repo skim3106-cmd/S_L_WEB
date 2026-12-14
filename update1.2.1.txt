@@ -1,0 +1,1 @@
+Fix the embed showcase and combine gallery with live device stats.

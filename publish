@@ -106,6 +106,7 @@ git add -- \
   README.md \
   about.html \
   contact.html \
+  embed.html \
   gallery.html \
   games.html \
   index.html \
@@ -116,6 +117,7 @@ git add -- \
   publish \
   screensaver.py \
   services.html \
+  showcase.html \
   stats.html \
   styles.css \
   service-worker.js \

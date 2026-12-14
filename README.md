@@ -5,6 +5,11 @@ and edge-to-edge on smaller screens. The homepage shows browser-reported device
 details; mobile firmware and BIOS information is not available to ordinary web
 pages.
 
+The **Embeds** page lets you paste HTML, preview it in a sandbox, and copy a
+responsive iframe snippet for sharing.
+The **Showcase** page brings the gallery highlights and live device stats
+together; the old Gallery and Stats links redirect there.
+
 ## Publishing an update
 
 Run `./mainpage` for the terminal launchpad. It shows the Pages URL, current
@@ -46,6 +51,7 @@ The scripts require Git, Python 3, nano, a configured `origin` remote, and
 permission to push to the repository.
 
 ## Updates
+- **1.2.1** — Fix the embed showcase and combine gallery with live device stats\.
 - **1.2.0** — BIG UPDAtE NEW rEDESINE
 - **1.1.0** — More better commands
 

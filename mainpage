@@ -316,9 +316,11 @@ case "$choice" in
       about.html
       services.html
       projects.html
+      showcase.html
       gallery.html
       games.html
       tools.html
+      embed.html
       tools.js
       stats.html
       updates.html

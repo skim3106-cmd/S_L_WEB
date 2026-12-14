@@ -16,11 +16,10 @@
         <a href="about.html">About</a>
         <a href="services.html">Services</a>
         <a href="projects.html">Projects</a>
-        <a href="gallery.html">Gallery</a>
+        <a href="showcase.html">Showcase</a>
         <a href="games.html">Games</a>
         <a href="tools.html">Tools</a>
         <a href="embed.html">Embeds</a>
-        <a href="stats.html">Stats</a>
         <a href="updates.html">Updates</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -106,12 +105,13 @@
         about: "about.html",
         services: "services.html",
         projects: "projects.html",
-        gallery: "gallery.html",
+        gallery: "showcase.html",
+        showcase: "showcase.html",
         games: "games.html",
         tools: "tools.html",
         embed: "embed.html",
         embeds: "embed.html",
-        stats: "stats.html",
+        stats: "showcase.html",
         updates: "updates.html",
         contact: "contact.html"
       };
@@ -257,7 +257,7 @@
             if (page) {
               window.location.href = page;
             } else {
-              addTerminalLine("Usage: open <page> (home, about, services, projects, gallery, games, tools, stats, updates, contact)");
+              addTerminalLine("Usage: open <page> (home, about, services, projects, showcase, games, tools, embed, stats, updates, contact)");
             }
             break;
           }

@@ -364,6 +364,124 @@ button:hover {
   transition: background-color 140ms ease, color 140ms ease;
 }
 
+.embed-editor,
+.embed-showcase {
+  margin-bottom: 18px;
+}
+
+.embed-settings {
+  max-width: 360px;
+  margin-top: 16px;
+}
+
+.embed-settings .tool-label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.embed-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.embed-section-heading h2 {
+  margin-bottom: 4px;
+}
+
+.embed-section-heading p {
+  margin-top: 0;
+  color: #625b71;
+}
+
+.embed-live-badge {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.embed-preview {
+  overflow: hidden;
+  border: 1px solid var(--md-outline);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.embed-preview iframe {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  border: 0;
+  background: #fff;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.showcase-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #e5d9fa;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #f3edff, #fff);
+  color: var(--md-on-surface);
+  text-decoration: none;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.showcase-card:hover {
+  box-shadow: 0 8px 20px rgba(42, 33, 54, 0.1);
+  transform: translateY(-2px);
+}
+
+.showcase-card:focus-visible {
+  outline: 3px solid #9a82db;
+  outline-offset: 2px;
+}
+
+.showcase-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.showcase-card strong {
+  font-size: 15px;
+}
+
+.showcase-card > span:last-child {
+  color: #625b71;
+  font-size: 13px;
+}
+
+.showcase-stats {
+  margin-top: 30px;
+}
+
+.showcase-stats > p {
+  color: #625b71;
+}
+
 .text-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -882,6 +1000,10 @@ button:hover {
   }
 
   .android-system-heading {
+    flex-direction: column;
+  }
+
+  .embed-section-heading {
     flex-direction: column;
   }
 }

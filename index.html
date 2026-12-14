@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Terminal | My Website</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">My Website</a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="projects.html">Projects</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="games.html">Games</a>
+        <a href="stats.html">Stats</a>
+        <a href="updates.html">Updates</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <main>
+        <h1>Web Terminal</h1>
+        <p>Run <code>neofetch</code> to see browser and display information.</p>
+        <section class="terminal" aria-label="Interactive web terminal">
+          <div class="terminal-titlebar" aria-hidden="true">
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-title">web-terminal</span>
+          </div>
+          <div class="terminal-screen">
+            <div id="terminalOutput" class="terminal-output" role="log" aria-live="polite">
+              <p class="terminal-line">Welcome. Type <span class="terminal-accent">help</span> to see available commands.</p>
+            </div>
+            <form id="terminalForm" class="terminal-prompt">
+              <label for="terminalInput" class="terminal-user">guest@web</label>
+              <span class="terminal-symbol" aria-hidden="true">:~$</span>
+              <input id="terminalInput" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command" autofocus />
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const terminalForm = document.querySelector("#terminalForm");
+      const terminalInput = document.querySelector("#terminalInput");
+      const terminalOutput = document.querySelector("#terminalOutput");
+
+      function addTerminalLine(text, className = "terminal-line") {
+        const line = document.createElement("p");
+        line.className = className;
+        line.textContent = text;
+        terminalOutput.append(line);
+      }
+
+      function getBrowserName() {
+        const userAgent = navigator.userAgent;
+        if (userAgent.includes("Edg/")) return "Microsoft Edge";
+        if (userAgent.includes("Firefox/")) return "Mozilla Firefox";
+        if (userAgent.includes("Chrome/")) return "Google Chrome";
+        if (userAgent.includes("Safari/")) return "Safari";
+        return "Unknown browser";
+      }
+
+      function getPlatformName() {
+        const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+        if (/windows/i.test(platform)) return "Windows";
+        if (/mac/i.test(platform)) return "macOS";
+        if (/android/i.test(platform)) return "Android";
+        if (/iphone|ipad|ios/i.test(platform)) return "iOS";
+        if (/linux/i.test(platform)) return "Linux";
+        return "Unknown platform";
+      }
+
+      function showNeofetch() {
+        const details = [
+          "guest@web",
+          "----------------",
+          `OS: ${getPlatformName()} (browser)`,
+          `Browser: ${getBrowserName()}`,
+          `Resolution: ${screen.width}x${screen.height}`,
+          `Language: ${navigator.language || "unknown"}`,
+          `Online: ${navigator.onLine ? "yes" : "no"}`,
+          "Shell: web-terminal"
+        ];
+        const rowCount = Math.max(6, details.length);
+        const logo = [
+          "       .--.",
+          "      |o_o |",
+          "      |:_/ |",
+          "     //   \\ \\",
+          "    (|     | )",
+          "   /'\\_   _/`\\",
+          "   \\___)=(___/"
+        ];
+        const block = document.createElement("div");
+        block.className = "terminal-neofetch";
+        const art = document.createElement("pre");
+        art.className = "terminal-logo";
+        art.textContent = Array.from({ length: rowCount }, (_, index) => logo[index] || "").join("\n");
+        const info = document.createElement("pre");
+        info.className = "terminal-info";
+        info.textContent = details.join("\n");
+        block.append(art, info);
+        terminalOutput.append(block);
+      }
+
+      addTerminalLine("guest@web:~$ neofetch", "terminal-command");
+      showNeofetch();
+
+      terminalForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const command = terminalInput.value.trim();
+        if (!command) return;
+
+        addTerminalLine(`guest@web:~$ ${command}`, "terminal-command");
+        terminalInput.value = "";
+
+        const [name, ...args] = command.split(/\s+/);
+        switch (name.toLowerCase()) {
+          case "neofetch":
+            showNeofetch();
+            break;
+          case "help":
+            addTerminalLine("Available commands: neofetch, help, clear, echo, date");
+            break;
+          case "clear":
+            terminalOutput.replaceChildren();
+            break;
+          case "echo":
+            addTerminalLine(args.join(" "));
+            break;
+          case "date":
+            addTerminalLine(new Date().toString());
+            break;
+          default:
+            addTerminalLine(`${name}: command not found. Type "help" for available commands.`);
+        }
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        terminalInput.focus();
+      });
+    </script>
+  </body>
+</html>

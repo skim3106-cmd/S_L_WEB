@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stats</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="projects.html">Projects</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="games.html">Games</a>
+        <a class="active" href="stats.html">Stats</a>
+        <a href="updates.html">Updates</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <main>
+        <h1>Live Device Stats</h1>
+        <p>Values available from this browser are updated automatically.</p>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <h2>Battery</h2>
+            <strong id="battery">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Network</h2>
+            <strong id="network">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Download Speed</h2>
+            <strong id="speed">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Local Ping</h2>
+            <strong id="ping">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Display FPS</h2>
+            <strong id="fps">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Screen</h2>
+            <strong id="screen">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>CPU Cores</h2>
+            <strong id="cores">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Memory</h2>
+            <strong id="memory">Checking...</strong>
+          </article>
+          <article class="stat-card">
+            <h2>Connection</h2>
+            <strong id="connection">Checking...</strong>
+          </article>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const network = navigator.connection ||
+        navigator.mozConnection ||
+        navigator.webkitConnection;
+
+      function updateNetwork() {
+        document.getElementById("connection").textContent =
+          navigator.onLine ? "Online" : "Offline";
+
+        if (!network) {
+          document.getElementById("network").textContent = "Unavailable";
+          document.getElementById("speed").textContent = "Unavailable";
+          return;
+        }
+
+        const type = network.type || network.effectiveType || "Unknown";
+        document.getElementById("network").textContent = type;
+        document.getElementById("speed").textContent =
+          typeof network.downlink === "number"
+            ? network.downlink + " Mbps"
+            : "Unavailable";
+      }
+
+      async function updatePing() {
+        const pingElement = document.getElementById("ping");
+        try {
+          const start = performance.now();
+          await fetch("index.html", {
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache" }
+          });
+          pingElement.textContent =
+            Math.round(performance.now() - start) + " ms";
+        } catch {
+          pingElement.textContent = "Unavailable";
+        }
+      }
+
+      async function updateBattery() {
+        const batteryElement = document.getElementById("battery");
+        if (!navigator.getBattery) {
+          batteryElement.textContent = "Unavailable";
+          return;
+        }
+        try {
+          const battery = await navigator.getBattery();
+          const update = () => {
+            const percent = Math.round(battery.level * 100);
+            batteryElement.textContent =
+              percent + "% " + (battery.charging ? "(charging)" : "(not charging)");
+          };
+          update();
+          battery.addEventListener("levelchange", update);
+          battery.addEventListener("chargingchange", update);
+        } catch {
+          batteryElement.textContent = "Unavailable";
+        }
+      }
+
+      let frameCount = 0;
+      let fpsStart = performance.now();
+
+      function measureFps(now) {
+        frameCount++;
+        const elapsed = now - fpsStart;
+        if (elapsed >= 500) {
+          const fps = Math.round((frameCount * 1000) / elapsed);
+          document.getElementById("fps").textContent = fps + " FPS";
+          frameCount = 0;
+          fpsStart = now;
+        }
+        requestAnimationFrame(measureFps);
+      }
+
+      document.getElementById("screen").textContent =
+        screen.width + " x " + screen.height;
+      document.getElementById("cores").textContent =
+        navigator.hardwareConcurrency || "Unavailable";
+      document.getElementById("memory").textContent =
+        navigator.deviceMemory ? navigator.deviceMemory + " GB+" : "Unavailable";
+
+      updateNetwork();
+      updateBattery();
+      updatePing();
+      setInterval(updatePing, 5000);
+      requestAnimationFrame(measureFps);
+
+      window.addEventListener("online", updateNetwork);
+      window.addEventListener("offline", updateNetwork);
+      if (network) {
+        network.addEventListener("change", updateNetwork);
+      }
+    </script>
+  </body>
+</html>

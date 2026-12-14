@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+fail() {
+  printf 'publish: %s\n' "$*" >&2
+  exit 1
+}
+
+command -v git >/dev/null 2>&1 || fail "Git is required."
+command -v python3 >/dev/null 2>&1 || fail "Python 3 is required."
+command -v nano >/dev/null 2>&1 || fail "nano is required."
+git rev-parse --show-toplevel >/dev/null 2>&1 || fail "Run this script inside the website repository."
+
+branch="$(git branch --show-current)"
+[[ "$branch" == "main" ]] || fail "Switch to the main branch before publishing (current branch: ${branch:-detached HEAD})."
+git remote get-url origin >/dev/null 2>&1 || fail "A Git remote named origin is required."
+git diff --cached --quiet || fail "There are already staged changes. Commit or unstage them before publishing."
+
+printf 'Choose the update version:\n'
+printf '  1) 1.0.0 - initial release\n'
+printf '  2) 1.0.1 - patch fix\n'
+printf '  3) 1.1.0 - changes and updates\n'
+read -r -p 'Version [1-3]: ' choice
+case "$choice" in
+  1|1.0.0) version="1.0.0" ;;
+  2|1.0.1) version="1.0.1" ;;
+  3|1.1.0) version="1.1.0" ;;
+  *) fail "Choose 1, 2, or 3." ;;
+esac
+
+update_file="update${version}.txt"
+printf 'Enter the update description in %s. Save and exit nano to continue.\n' "$update_file"
+nano "$update_file" || fail "nano did not exit successfully."
+[[ -f "$update_file" ]] || fail "No update description file was saved."
+release_note="$(<"$update_file")"
+[[ -n "${release_note//[[:space:]]/}" ]] || fail "The update description cannot be empty."
+printf '\nVersion: %s\nUpdate: %s\n' "$version" "$release_note"
+read -r -p 'Update the README and Updates page, commit, and push to GitHub? [y/N] ' confirm
+[[ "$confirm" == "y" || "$confirm" == "Y" ]] || { printf 'Cancelled; no files changed.\n'; exit 0; }
+
+VERSION="$version" RELEASE_NOTE="$release_note" python3 - <<'PY'
+import html
+import os
+import re
+from pathlib import Path
+
+version = os.environ["VERSION"]
+note = os.environ["RELEASE_NOTE"].strip()
+root = Path.cwd()
+
+markdown_note = "\n  ".join(
+    re.sub(r"([\\`*_{}\[\]()#+.!|<>~&-])", r"\\\1", line)
+    for line in note.splitlines()
+)
+readme_path = root / "README.md"
+readme = readme_path.read_text(encoding="utf-8").rstrip()
+updates_path = root / "updates.html"
+updates = updates_path.read_text(encoding="utf-8")
+list_marker = '<ol id="updates-list" class="updates-list">'
+if updates.count(list_marker) != 1:
+    raise SystemExit("updates.html must contain exactly one updates list.")
+
+updates_heading = "## Updates"
+release_line = f"- **{version}** — {markdown_note}"
+if updates_heading in readme.splitlines():
+    lines = readme.splitlines()
+    heading_index = lines.index(updates_heading)
+    lines.insert(heading_index + 1, release_line)
+    readme = "\n".join(lines)
+else:
+    readme += f"\n\n{updates_heading}\n\n{release_line}"
+readme_path.write_text(readme + "\n", encoding="utf-8")
+
+html_note = html.escape(note).replace("\n", "<br>")
+entry = f'<li><strong>{html.escape(version)}</strong><span>{html_note}</span></li>'
+updates = updates.replace(list_marker, list_marker + "\n          " + entry, 1)
+updates_path.write_text(updates, encoding="utf-8")
+PY
+
+git add -- \
+  .github/workflows/pages.yml \
+  README.md \
+  about.html \
+  contact.html \
+  gallery.html \
+  games.html \
+  index.html \
+  mainpage \
+  projects.html \
+  publish \
+  services.html \
+  stats.html \
+  styles.css \
+  "$update_file" \
+  updates.html
+
+git diff --cached --quiet && fail "Nothing to commit."
+git commit \
+  -m "Publish v$version update" \
+  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+if ! git push origin main; then
+  fail "Commit created locally, but push failed. Resolve the push issue and run git push origin main."
+fi
+
+printf 'Published v%s. GitHub Actions will deploy the site to Pages.\n' "$version"

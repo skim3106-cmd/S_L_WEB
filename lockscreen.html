@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#191825" />
+    <title>Lock screen | S_L Android</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+    <script src="lockscreen.js" defer></script>
+  </head>
+  <body class="lock-screen-page">
+    <main class="lockscreen" aria-labelledby="lockTime">
+      <a class="lockscreen-settings" href="settings.html" aria-label="Open Settings">⚙</a>
+      <p class="lockscreen-status">S_L ANDROID <span id="lockNetwork">Checking connection…</span></p>
+      <time id="lockTime" class="lockscreen-time"></time>
+      <p id="lockDate" class="lockscreen-date"></p>
+      <div class="lockscreen-notification">
+        <span class="notification-icon" aria-hidden="true">◉</span>
+        <span><strong>All caught up</strong><small>No new notifications</small></span>
+      </div>
+      <button type="button" id="unlockDevice" class="unlock-button">
+        <span aria-hidden="true">↑</span> Swipe or tap to unlock
+      </button>
+      <p class="lockscreen-note">This is a visual lock-screen demo, not device security.</p>
+    </main>
+  </body>
+</html>

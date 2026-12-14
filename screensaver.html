@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10172b" />
+    <title>Screensaver | S_L Android</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+    <script src="screensaver.js" defer></script>
+  </head>
+  <body class="screensaver-page">
+    <main class="screensaver" id="screensaverSurface">
+      <div class="screensaver-orb screensaver-orb-one" aria-hidden="true"></div>
+      <div class="screensaver-orb screensaver-orb-two" aria-hidden="true"></div>
+      <div class="screensaver-content">
+        <p class="screensaver-brand">S_L // AMBIENT DISPLAY</p>
+        <time id="saverTime" class="screensaver-time"></time>
+        <p id="saverDate" class="screensaver-date"></p>
+        <p class="screensaver-weather">Take a breath. You're all caught up.</p>
+      </div>
+      <div class="screensaver-controls">
+        <button type="button" id="fullscreenSaver" class="screensaver-fullscreen">Enter full screen</button>
+        <button type="button" id="wakeDevice" class="screensaver-wake">Tap anywhere to wake</button>
+      </div>
+      <p id="saverMessage" class="screensaver-message" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

@@ -5,10 +5,14 @@ and edge-to-edge on smaller screens. The homepage shows browser-reported device
 details; mobile firmware and BIOS information is not available to ordinary web
 pages.
 
-The **Embeds** page lets you paste HTML, preview it in a sandbox, and copy a
-responsive iframe snippet for sharing.
-The **Showcase** page brings the gallery highlights and live device stats
-together; the old Gallery and Stats links redirect there.
+The **Tools** page contains browser-based utilities. The old `embed.html` URL
+redirects to Tools.
+The **Showcase** page brings gallery highlights and live device stats together.
+The home screen opens each page as an Android-style app. **Settings** saves the
+theme, accent, wallpaper, and optional idle-screensaver preferences in the
+current browser. **Lock screen** is a visual demo, not a security feature.
+Placeholder About, Services, Projects, Gallery, and Contact pages have been
+removed until they have real content.
 
 ## Publishing an update
 
@@ -51,6 +55,7 @@ The scripts require Git, Python 3, nano, a configured `origin` remote, and
 permission to push to the repository.
 
 ## Updates
+- **1.3.0** — update
 - **1.2.1** — Fix the embed showcase and combine gallery with live device stats\.
 - **1.2.0** — BIG UPDAtE NEW rEDESINE
 - **1.1.0** — More better commands

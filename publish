@@ -104,20 +104,22 @@ PY
 git add -- \
   .github/workflows/pages.yml \
   README.md \
-  about.html \
-  contact.html \
+  device-ui.js \
   embed.html \
-  gallery.html \
   games.html \
   index.html \
+  lockscreen.html \
+  lockscreen.js \
   mainpage \
   offline.html \
   offline.js \
-  projects.html \
   publish \
   screensaver.py \
-  services.html \
+  screensaver.html \
+  screensaver.js \
   showcase.html \
+  settings.html \
+  settings.js \
   stats.html \
   styles.css \
   service-worker.js \
@@ -126,6 +128,7 @@ git add -- \
   tools.js \
   "$update_file" \
   updates.html
+git add -u -- about.html contact.html gallery.html projects.html services.html
 
 git diff --cached --quiet && fail "Nothing to commit."
 run_step "Packing v$version into the launch rocket" git commit \

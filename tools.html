@@ -6,6 +6,7 @@
     <title>Tools | My Website</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
     <script src="tools.js" defer></script>
   </head>
   <body>
@@ -13,15 +14,10 @@
       <a class="brand" href="index.html">My Website</a>
       <nav aria-label="Main navigation">
         <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="services.html">Services</a>
-        <a href="projects.html">Projects</a>
         <a href="showcase.html">Showcase</a>
         <a href="games.html">Games</a>
         <a class="active" href="tools.html" aria-current="page">Tools</a>
-        <a href="embed.html">Embeds</a>
         <a href="updates.html">Updates</a>
-        <a href="contact.html">Contact</a>
       </nav>
     </aside>
 
@@ -32,43 +28,67 @@
 
         <div class="tools-grid">
           <section class="tool-card calculator-card" aria-labelledby="calculatorHeading">
-            <h2 id="calculatorHeading">Calculator</h2>
+            <h2 id="calculatorHeading">Scientific calculator</h2>
             <form id="calculatorForm">
+              <div class="calculator-mode">
+                <span>Angle mode</span>
+                <button type="button" id="angleModeToggle" aria-label="Angle mode: degrees" aria-pressed="true">DEG</button>
+              </div>
               <label class="sr-only" for="calculatorDisplay">Calculation</label>
               <input
                 id="calculatorDisplay"
                 class="calculator-display"
                 type="text"
-                inputmode="decimal"
+                inputmode="text"
                 autocomplete="off"
-                placeholder="Try (12 + 8) / 4"
+                placeholder="Try sin(30) + 2^3"
                 aria-describedby="calculatorMessage"
               />
-              <div class="calculator-keys" aria-label="Calculator keys">
-                <button type="button" class="key-utility" data-action="clear">AC</button>
-                <button type="button" class="key-utility" data-action="delete" aria-label="Delete last character">DEL</button>
-                <button type="button" data-value="(">(</button>
-                <button type="button" data-value=")">)</button>
-                <button type="button" data-value="7">7</button>
-                <button type="button" data-value="8">8</button>
-                <button type="button" data-value="9">9</button>
-                <button type="button" class="key-operator" data-value="/">÷</button>
-                <button type="button" data-value="4">4</button>
-                <button type="button" data-value="5">5</button>
-                <button type="button" data-value="6">6</button>
-                <button type="button" class="key-operator" data-value="*">×</button>
-                <button type="button" data-value="1">1</button>
-                <button type="button" data-value="2">2</button>
-                <button type="button" data-value="3">3</button>
-                <button type="button" class="key-operator" data-value="-">−</button>
-                <button type="button" data-value="0">0</button>
-                <button type="button" data-value=".">.</button>
-                <button type="button" data-value="%">%</button>
-                <button type="button" class="key-operator" data-value="+">+</button>
-                <button type="submit" class="key-equals">Calculate</button>
+              <div class="calculator-keypad">
+                <div class="calculator-scientific-keys" role="group" aria-label="Scientific functions">
+                  <button type="button" data-value="sin(">sin</button>
+                  <button type="button" data-value="cos(">cos</button>
+                  <button type="button" data-value="tan(">tan</button>
+                  <button type="button" data-value="sqrt(">√</button>
+                  <button type="button" data-value="asin(">sin⁻¹</button>
+                  <button type="button" data-value="acos(">cos⁻¹</button>
+                  <button type="button" data-value="atan(">tan⁻¹</button>
+                  <button type="button" data-value="^">xʸ</button>
+                  <button type="button" data-value="log(">log</button>
+                  <button type="button" data-value="ln(">ln</button>
+                  <button type="button" data-value="abs(">abs</button>
+                  <button type="button" data-value="pi">π</button>
+                  <button type="button" data-value="e">e</button>
+                  <button type="button" data-value="!">!</button>
+                  <button type="button" data-value="^2">x²</button>
+                  <button type="button" data-value="exp(">eˣ</button>
+                </div>
+                <div class="calculator-keys" role="group" aria-label="Number and operator keys">
+                  <button type="button" class="key-utility" data-action="clear">AC</button>
+                  <button type="button" class="key-utility" data-action="delete" aria-label="Delete last character">DEL</button>
+                  <button type="button" data-value="(">(</button>
+                  <button type="button" data-value=")">)</button>
+                  <button type="button" data-value="7">7</button>
+                  <button type="button" data-value="8">8</button>
+                  <button type="button" data-value="9">9</button>
+                  <button type="button" class="key-operator" data-value="/">÷</button>
+                  <button type="button" data-value="4">4</button>
+                  <button type="button" data-value="5">5</button>
+                  <button type="button" data-value="6">6</button>
+                  <button type="button" class="key-operator" data-value="*">×</button>
+                  <button type="button" data-value="1">1</button>
+                  <button type="button" data-value="2">2</button>
+                  <button type="button" data-value="3">3</button>
+                  <button type="button" class="key-operator" data-value="-">−</button>
+                  <button type="button" data-value="0">0</button>
+                  <button type="button" data-value=".">.</button>
+                  <button type="button" class="key-operator" data-value="%">%</button>
+                  <button type="button" class="key-operator" data-value="+">+</button>
+                  <button type="submit" class="key-equals">Calculate</button>
+                </div>
               </div>
               <p id="calculatorMessage" class="tool-message" role="status" aria-live="polite">
-                Supports +, −, ×, ÷, %, and parentheses.
+                Degrees mode. Supports trig, inverse trig, roots, logs, powers, and factorials.
               </p>
             </form>
           </section>
@@ -213,6 +233,40 @@
             <p id="colorMessage" class="tool-message" role="status" aria-live="polite">Change the picker or enter a 6-digit HEX value.</p>
           </section>
 
+          <section class="tool-card" aria-labelledby="percentageHeading">
+            <h2 id="percentageHeading">Percentage calculator</h2>
+            <label class="tool-label" for="percentageValue">Percentage</label>
+            <input id="percentageValue" class="tool-input" type="number" step="any" value="20" />
+            <label class="tool-label" for="percentageAmount">Of this amount</label>
+            <input id="percentageAmount" class="tool-input" type="number" step="any" value="100" />
+            <button type="button" id="percentageCalculate">Calculate</button>
+            <output id="percentageResult" class="tool-result" aria-live="polite">20% of 100 = 20</output>
+            <p id="percentageMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="tool-card" aria-labelledby="dateDifferenceHeading">
+            <h2 id="dateDifferenceHeading">Date difference</h2>
+            <label class="tool-label" for="dateStart">Start date</label>
+            <input id="dateStart" class="tool-input" type="date" />
+            <label class="tool-label" for="dateEnd">End date</label>
+            <input id="dateEnd" class="tool-input" type="date" />
+            <button type="button" id="dateDifferenceCalculate">Count days</button>
+            <output id="dateDifferenceResult" class="tool-result" aria-live="polite">Choose two dates to compare.</output>
+          </section>
+
+          <section class="tool-card" aria-labelledby="urlHeading">
+            <h2 id="urlHeading">URL component encoder</h2>
+            <label class="tool-label" for="urlInput">Text to encode or decode</label>
+            <textarea id="urlInput" class="tool-textarea code-textarea" rows="4" placeholder="Enter text or a URL component"></textarea>
+            <div class="tool-actions">
+              <button type="button" id="urlEncode">Encode</button>
+              <button type="button" id="urlDecode" class="button-secondary">Decode</button>
+            </div>
+            <label class="tool-label" for="urlOutput">Result</label>
+            <textarea id="urlOutput" class="tool-textarea code-textarea" rows="4" readonly aria-label="URL encoding result"></textarea>
+            <p id="urlMessage" class="tool-message" role="status" aria-live="polite"></p>
+          </section>
+
           <section class="tool-card" aria-labelledby="launchpadHeading">
             <h2 id="launchpadHeading">Launchpad script</h2>
             <p>Access the <code>./mainpage</code> shell script from this page.</p>
@@ -222,11 +276,6 @@
             </div>
           </section>
 
-          <section class="tool-card" aria-labelledby="embedStudioHeading">
-            <h2 id="embedStudioHeading">Embed Studio</h2>
-            <p>Preview pasted HTML in a sandbox and generate responsive iframe code.</p>
-            <a class="tool-link" href="embed.html">Open Embed Studio</a>
-          </section>
         </div>
       </main>
     </div>

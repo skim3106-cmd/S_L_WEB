@@ -1,11 +1,7 @@
-const CACHE_NAME = "s-l-web-v2";
+const CACHE_NAME = "s-l-web-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./about.html",
-  "./services.html",
-  "./projects.html",
-  "./gallery.html",
   "./games.html",
   "./tools.html",
   "./tools.js",
@@ -13,7 +9,13 @@ const PRECACHE_URLS = [
   "./showcase.html",
   "./stats.html",
   "./updates.html",
-  "./contact.html",
+  "./settings.html",
+  "./settings.js",
+  "./lockscreen.html",
+  "./lockscreen.js",
+  "./screensaver.html",
+  "./screensaver.js",
+  "./device-ui.js",
   "./offline.html",
   "./styles.css",
   "./offline.js"

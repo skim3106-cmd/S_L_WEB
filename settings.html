@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6750a4" />
+    <title>Settings | S_L Android</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+    <script src="settings.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">S_L // Android</a>
+      <nav aria-label="Apps"></nav>
+    </aside>
+
+    <div class="content">
+      <main class="settings-main">
+        <p class="app-eyebrow">SYSTEM APP</p>
+        <h1>Settings</h1>
+        <p>Personalize your Android-style website. Preferences stay in this browser.</p>
+
+        <section class="settings-card" aria-labelledby="appearanceHeading">
+          <div class="settings-card-icon" aria-hidden="true">◐</div>
+          <div>
+            <h2 id="appearanceHeading">Display &amp; appearance</h2>
+            <p>Choose the system theme, accent, and home wallpaper.</p>
+          </div>
+          <label class="settings-control">
+            <span>Theme</span>
+            <select id="themeSetting">
+              <option value="system">Match device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <label class="settings-control">
+            <span>Accent color</span>
+            <select id="accentSetting">
+              <option value="lavender">Lavender</option>
+              <option value="ocean">Ocean blue</option>
+              <option value="mint">Mint green</option>
+            </select>
+          </label>
+          <label class="settings-control">
+            <span>Wallpaper</span>
+            <select id="wallpaperSetting">
+              <option value="aurora">Aurora</option>
+              <option value="sunset">Sunset</option>
+              <option value="midnight">Midnight</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="settings-card" aria-labelledby="comfortHeading">
+          <div class="settings-card-icon" aria-hidden="true">☾</div>
+          <div>
+            <h2 id="comfortHeading">Screen saver</h2>
+            <p>Start the ambient clock after the site has been idle.</p>
+          </div>
+          <label class="settings-control">
+            <span>Start after</span>
+            <select id="screensaverSetting">
+              <option value="0">Never</option>
+              <option value="1">1 minute</option>
+              <option value="3">3 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+            </select>
+          </label>
+          <div class="settings-actions">
+            <a class="settings-action" href="screensaver.html">Preview screensaver</a>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="securityHeading">
+          <div class="settings-card-icon" aria-hidden="true">▣</div>
+          <div>
+            <h2 id="securityHeading">Lock screen</h2>
+            <p>The lock screen is a visual demo and does not protect your account or device.</p>
+          </div>
+          <div class="settings-actions">
+            <a class="settings-action" href="lockscreen.html">Lock this screen</a>
+          </div>
+        </section>
+
+        <p id="settingsMessage" class="settings-message" role="status" aria-live="polite">
+          Changes save automatically on this device.
+        </p>
+        <button type="button" class="settings-reset" id="resetSettings">Reset preferences</button>
+      </main>
+    </div>
+  </body>
+</html>

@@ -313,18 +313,20 @@ case "$choice" in
   3)
     edit_files=(
       index.html
-      about.html
-      services.html
-      projects.html
       showcase.html
-      gallery.html
       games.html
       tools.html
+      settings.html
+      settings.js
+      lockscreen.html
+      lockscreen.js
+      screensaver.html
+      screensaver.js
+      device-ui.js
       embed.html
       tools.js
       stats.html
       updates.html
-      contact.html
       styles.css
       README.md
       publish

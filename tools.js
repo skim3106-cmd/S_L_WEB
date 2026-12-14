@@ -1,14 +1,37 @@
 const calculatorForm = document.querySelector("#calculatorForm");
 const calculatorDisplay = document.querySelector("#calculatorDisplay");
 const calculatorMessage = document.querySelector("#calculatorMessage");
+const angleModeToggle = document.querySelector("#angleModeToggle");
+let angleMode = "DEG";
 
 function calculate(expression) {
-  const compact = expression.replace(/\s+/g, "");
-  const tokens = compact.match(/\d*\.?\d+|[()+\-*/%]/g) || [];
+  const compact = expression.toLowerCase().replace(/\s+/g, "");
+  const tokens = compact.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|[()+\-*/%^!]/g) || [];
   if (!compact || tokens.join("") !== compact || tokens.length > 64) {
     throw new Error("Enter a valid calculation.");
   }
 
+  const toRadians = (angle) => angleMode === "DEG" ? angle * Math.PI / 180 : angle;
+  const fromRadians = (angle) => angleMode === "DEG" ? angle * 180 / Math.PI : angle;
+  const functions = {
+    sin: (value) => Math.sin(toRadians(value)),
+    cos: (value) => Math.cos(toRadians(value)),
+    tan: (value) => {
+      const radians = toRadians(value);
+      if (Math.abs(Math.cos(radians)) < 1e-12) {
+        throw new Error("Tangent is undefined at this angle.");
+      }
+      return Math.tan(radians);
+    },
+    asin: (value) => fromRadians(Math.asin(value)),
+    acos: (value) => fromRadians(Math.acos(value)),
+    atan: (value) => fromRadians(Math.atan(value)),
+    sqrt: (value) => Math.sqrt(value),
+    log: (value) => Math.log10(value),
+    ln: (value) => Math.log(value),
+    abs: (value) => Math.abs(value),
+    exp: (value) => Math.exp(value)
+  };
   let position = 0;
 
   function parsePrimary() {
@@ -21,9 +44,48 @@ function calculate(expression) {
     }
 
     const token = tokens[position];
-    if (!token || !/^\d*\.?\d+$/.test(token)) throw new Error("Enter a valid calculation.");
-    position += 1;
-    return Number(token);
+    if (!token) throw new Error("Enter a valid calculation.");
+    if (/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/.test(token)) {
+      position += 1;
+      return Number(token);
+    }
+    if (token === "pi" || token === "e") {
+      position += 1;
+      return token === "pi" ? Math.PI : Math.E;
+    }
+    if (Object.prototype.hasOwnProperty.call(functions, token)) {
+      position += 1;
+      if (tokens[position] !== "(") throw new Error(`Use ${token}(value).`);
+      position += 1;
+      const value = parseExpression();
+      if (tokens[position] !== ")") throw new Error("Check your parentheses.");
+      position += 1;
+      return functions[token](value);
+    }
+    throw new Error("Enter a valid calculation.");
+  }
+
+  function parsePostfix() {
+    let value = parsePrimary();
+    while (tokens[position] === "!") {
+      position += 1;
+      if (!Number.isInteger(value) || value < 0 || value > 170) {
+        throw new Error("Factorial needs a whole number from 0 to 170.");
+      }
+      let result = 1;
+      for (let factor = 2; factor <= value; factor += 1) result *= factor;
+      value = result;
+    }
+    return value;
+  }
+
+  function parsePower() {
+    const value = parsePostfix();
+    if (tokens[position] === "^") {
+      position += 1;
+      return value ** parseUnary();
+    }
+    return value;
   }
 
   function parseUnary() {
@@ -35,7 +97,7 @@ function calculate(expression) {
       position += 1;
       return -parseUnary();
     }
-    return parsePrimary();
+    return parsePower();
   }
 
   function parseTerm() {
@@ -76,13 +138,21 @@ calculatorForm.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
     calculatorDisplay.value = calculate(calculatorDisplay.value);
-    calculatorMessage.textContent = "Done.";
+    calculatorMessage.textContent = `Done (${angleMode} mode).`;
   } catch (error) {
     calculatorMessage.textContent = error.message;
   }
 });
 
-document.querySelector(".calculator-keys").addEventListener("click", (event) => {
+angleModeToggle.addEventListener("click", () => {
+  angleMode = angleMode === "DEG" ? "RAD" : "DEG";
+  angleModeToggle.textContent = angleMode;
+  angleModeToggle.setAttribute("aria-label", `Angle mode: ${angleMode === "DEG" ? "degrees" : "radians"}`);
+  angleModeToggle.setAttribute("aria-pressed", String(angleMode === "DEG"));
+  calculatorMessage.textContent = `Angle mode set to ${angleMode === "DEG" ? "degrees" : "radians"}.`;
+});
+
+document.querySelector(".calculator-keypad").addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
@@ -382,3 +452,60 @@ function updateColor(hex) {
 
 colorInput.addEventListener("input", () => updateColor(colorInput.value));
 colorHex.addEventListener("input", () => updateColor(colorHex.value));
+
+const percentageValue = document.querySelector("#percentageValue");
+const percentageAmount = document.querySelector("#percentageAmount");
+const percentageResult = document.querySelector("#percentageResult");
+const percentageMessage = document.querySelector("#percentageMessage");
+
+document.querySelector("#percentageCalculate").addEventListener("click", () => {
+  const percentage = percentageValue.valueAsNumber;
+  const amount = percentageAmount.valueAsNumber;
+  if (!Number.isFinite(percentage) || !Number.isFinite(amount)) {
+    percentageMessage.textContent = "Enter a valid percentage and amount.";
+    return;
+  }
+  const result = percentage / 100 * amount;
+  if (!Number.isFinite(result)) {
+    percentageMessage.textContent = "That result is outside the supported number range.";
+    return;
+  }
+  percentageResult.textContent = `${percentage}% of ${amount} = ${Number(result.toPrecision(12))}`;
+  percentageMessage.textContent = "";
+});
+
+document.querySelector("#dateDifferenceCalculate").addEventListener("click", () => {
+  const start = document.querySelector("#dateStart").value;
+  const end = document.querySelector("#dateEnd").value;
+  const result = document.querySelector("#dateDifferenceResult");
+  if (!start || !end) {
+    result.textContent = "Choose both a start and end date.";
+    return;
+  }
+  const startTime = Date.parse(`${start}T00:00:00Z`);
+  const endTime = Date.parse(`${end}T00:00:00Z`);
+  if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) {
+    result.textContent = "Enter two valid dates.";
+    return;
+  }
+  const days = Math.round(Math.abs(endTime - startTime) / 86400000);
+  result.textContent = `${days} ${days === 1 ? "day" : "days"} between the dates.`;
+});
+
+const urlInput = document.querySelector("#urlInput");
+const urlOutput = document.querySelector("#urlOutput");
+const urlMessage = document.querySelector("#urlMessage");
+
+document.querySelector("#urlEncode").addEventListener("click", () => {
+  urlOutput.value = encodeURIComponent(urlInput.value);
+  urlMessage.textContent = "Text encoded as a URL component.";
+});
+
+document.querySelector("#urlDecode").addEventListener("click", () => {
+  try {
+    urlOutput.value = decodeURIComponent(urlInput.value);
+    urlMessage.textContent = "URL component decoded.";
+  } catch {
+    urlMessage.textContent = "Enter a valid encoded URL component.";
+  }
+});

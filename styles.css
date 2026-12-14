@@ -181,22 +181,53 @@ button:hover {
   outline: 3px solid var(--md-primary-container);
 }
 
-.calculator-keys {
+.calculator-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.calculator-mode button {
+  min-width: 56px;
+  padding: 6px 12px;
+  border: 1px solid var(--md-outline);
+  background: var(--md-secondary-container);
+  color: var(--md-on-primary-container);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.calculator-keypad {
+  display: grid;
+  gap: 8px;
+}
+
+.calculator-keys,
+.calculator-scientific-keys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
-.calculator-keys button {
+.calculator-keypad button {
   min-height: 44px;
-  padding: 8px;
+  padding: 8px 4px;
   background: var(--md-secondary-container);
   color: var(--md-on-primary-container);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 650;
 }
 
-.calculator-keys button:hover {
+.calculator-scientific-keys button {
+  min-height: 40px;
+  background: #f3edfa;
+}
+
+.calculator-keypad button:hover {
   background: #ddd0f3;
 }
 
@@ -362,63 +393,6 @@ button:hover {
 
 .tool-result.code-textarea {
   transition: background-color 140ms ease, color 140ms ease;
-}
-
-.embed-editor,
-.embed-showcase {
-  margin-bottom: 18px;
-}
-
-.embed-settings {
-  max-width: 360px;
-  margin-top: 16px;
-}
-
-.embed-settings .tool-label {
-  display: flex;
-  justify-content: space-between;
-}
-
-.embed-section-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.embed-section-heading h2 {
-  margin-bottom: 4px;
-}
-
-.embed-section-heading p {
-  margin-top: 0;
-  color: #625b71;
-}
-
-.embed-live-badge {
-  flex: 0 0 auto;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.embed-preview {
-  overflow: hidden;
-  border: 1px solid var(--md-outline);
-  border-radius: 18px;
-  background: #fff;
-}
-
-.embed-preview iframe {
-  display: block;
-  width: 100%;
-  min-height: 160px;
-  border: 0;
-  background: #fff;
 }
 
 .showcase-grid {
@@ -1003,9 +977,6 @@ button:hover {
     flex-direction: column;
   }
 
-  .embed-section-heading {
-    flex-direction: column;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1016,5 +987,936 @@ button:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(234, 221, 255, 0.9), transparent 42%),
+    linear-gradient(160deg, #f4eff8, #ece8f7);
+  color: var(--md-on-surface);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.sidebar {
+  top: 0;
+  padding: 10px 12px 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(202, 196, 208, 0.75);
+  background: rgba(254, 247, 255, 0.9);
+  backdrop-filter: blur(20px);
+}
+
+.android-status-bar {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px 8px;
+  color: #49454f;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.android-status-indicators {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.android-status-network[aria-label="Offline"] {
+  color: #b3261e;
+}
+
+.sidebar .brand {
+  margin: 0 0 9px 5px;
+  color: var(--md-on-surface);
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+
+.sidebar nav {
+  display: grid;
+  grid-auto-columns: minmax(52px, 1fr);
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+
+.sidebar nav a.device-app-link {
+  display: flex;
+  min-width: 52px;
+  min-height: 62px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 3px;
+  border-radius: 18px;
+  color: #49454f;
+  font-size: 10px;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.sidebar nav a.device-app-link:hover {
+  transform: translateY(-2px);
+}
+
+.sidebar nav a.device-app-link.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-primary-container);
+}
+
+.device-app-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.device-app-label {
+  max-width: 64px;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  min-height: calc(100vh - 180px);
+  padding: 18px 14px 100px;
+}
+
+main {
+  max-width: 100%;
+  padding: clamp(20px, 5vw, 28px);
+  border: 1px solid rgba(238, 231, 242, 0.92);
+  border-radius: 30px;
+  background: rgba(254, 247, 255, 0.95);
+  box-shadow: 0 10px 32px rgba(42, 33, 54, 0.09);
+}
+
+.terminal-home .content {
+  min-height: calc(100vh - 180px);
+  padding: 18px 14px 100px;
+}
+
+.terminal-home main {
+  min-height: auto;
+  padding: clamp(20px, 5vw, 28px);
+}
+
+.terminal-home main h1 {
+  margin: 0 0 8px;
+  letter-spacing: -0.045em;
+}
+
+.launcher-section {
+  margin: 22px 0 28px;
+  padding: 18px;
+  border: 1px solid rgba(202, 196, 208, 0.6);
+  border-radius: 26px;
+  background: rgba(247, 242, 250, 0.84);
+}
+
+.launcher-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.launcher-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.launcher-eyebrow,
+.app-eyebrow {
+  margin: 0 0 3px;
+  color: #625b71;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.launcher-settings-link {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--md-secondary-container);
+  color: var(--md-on-primary-container);
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px 4px;
+}
+
+.launcher-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 3px;
+  border-radius: 18px;
+  color: var(--md-on-surface);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.launcher-app:hover {
+  background: rgba(234, 221, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+.launcher-app:focus-visible,
+.launcher-settings-link:focus-visible,
+.android-dock a:focus-visible {
+  outline: 3px solid #9a82db;
+  outline-offset: 2px;
+}
+
+.launcher-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 17px;
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  font-size: 22px;
+  font-weight: 750;
+  box-shadow: 0 4px 12px rgba(42, 33, 54, 0.08);
+}
+
+.icon-games,
+.icon-lock {
+  background: #d7efff;
+  color: #165c90;
+}
+
+.icon-tools,
+.icon-saver {
+  background: #d9f3e8;
+  color: #176444;
+}
+
+.icon-updates {
+  background: #ffe9cc;
+  color: #8a4c00;
+}
+
+.android-system-card {
+  border-radius: 26px;
+}
+
+.android-dock {
+  position: fixed;
+  z-index: 20;
+  right: auto;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  width: min(calc(100vw - 28px), 480px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid rgba(202, 196, 208, 0.72);
+  border-radius: 25px;
+  background: rgba(254, 247, 255, 0.88);
+  box-shadow: 0 8px 28px rgba(42, 33, 54, 0.18);
+  backdrop-filter: blur(22px);
+  transform: translateX(-50%);
+}
+
+.android-dock a.device-app-link {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 1px;
+  border-radius: 16px;
+  color: #49454f;
+  font-size: 9px;
+  text-decoration: none;
+}
+
+.android-dock a.device-app-link:hover,
+.android-dock a.device-app-link.active {
+  background: var(--md-secondary-container);
+}
+
+.android-dock .device-app-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  font-size: 17px;
+}
+
+.settings-main > h1 {
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+
+.settings-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 10px 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid rgba(202, 196, 208, 0.72);
+  border-radius: 24px;
+  background: rgba(247, 242, 250, 0.84);
+}
+
+.settings-card-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  grid-row: span 2;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--md-secondary-container);
+  color: var(--md-primary);
+  font-size: 21px;
+}
+
+.settings-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.settings-card p {
+  margin: 0;
+  color: #625b71;
+  font-size: 12px;
+}
+
+.settings-control {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.settings-control select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--md-outline);
+  border-radius: 14px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: inherit;
+}
+
+.settings-control select:focus-visible,
+.settings-reset:focus-visible {
+  outline: 3px solid #9a82db;
+  outline-offset: 2px;
+}
+
+.settings-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.settings-action,
+.settings-reset {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-primary-container);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-message {
+  min-height: 24px;
+  margin: 18px 0 8px;
+  color: #625b71;
+  font-size: 13px;
+}
+
+.settings-reset {
+  background: transparent;
+  border: 1px solid var(--md-outline);
+}
+
+body[data-accent="ocean"] {
+  --md-primary: #00639b;
+  --md-primary-container: #cce5ff;
+  --md-on-primary-container: #001d32;
+  --md-secondary-container: #d7e3f7;
+}
+
+body[data-accent="mint"] {
+  --md-primary: #286b50;
+  --md-primary-container: #b9f1d4;
+  --md-on-primary-container: #002114;
+  --md-secondary-container: #d5f1e2;
+}
+
+body[data-wallpaper="sunset"] {
+  background:
+    radial-gradient(ellipse at 80% 5%, rgba(255, 218, 183, 0.85), transparent 42%),
+    linear-gradient(150deg, #fff2e6, #f2e7fa);
+}
+
+body[data-wallpaper="midnight"] {
+  background:
+    radial-gradient(ellipse at 25% 0%, rgba(118, 102, 171, 0.35), transparent 44%),
+    linear-gradient(155deg, #29283f, #131b2f);
+}
+
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --md-primary: #d0bcff;
+  --md-primary-container: #4f378b;
+  --md-on-primary-container: #eaddff;
+  --md-secondary-container: #4a4458;
+  --md-surface: #211f26;
+  --md-surface-low: #292730;
+  --md-outline: #49454f;
+  --md-on-surface: #e6e1e9;
+  background: linear-gradient(155deg, #29283f, #131b2f);
+  color: #e6e1e9;
+}
+
+body[data-theme="dark"][data-wallpaper="aurora"] {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(118, 102, 171, 0.35), transparent 44%),
+    linear-gradient(160deg, #211f32, #11131f);
+}
+
+body[data-theme="dark"][data-wallpaper="sunset"] {
+  background:
+    radial-gradient(ellipse at 80% 5%, rgba(160, 94, 103, 0.32), transparent 42%),
+    linear-gradient(150deg, #28202b, #171923);
+}
+
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .android-dock {
+  border-color: rgba(73, 69, 79, 0.9);
+  background: rgba(33, 31, 38, 0.9);
+}
+
+body[data-theme="dark"] .android-status-bar,
+body[data-theme="dark"] .sidebar nav a.device-app-link,
+body[data-theme="dark"] .android-dock a.device-app-link {
+  color: #e6e1e9;
+}
+
+body[data-theme="dark"] main,
+body[data-theme="dark"] .tool-card,
+body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .android-info-item {
+  border-color: #49454f;
+  background: rgba(33, 31, 38, 0.96);
+  color: #e6e1e9;
+}
+
+body[data-theme="dark"] .launcher-section,
+body[data-theme="dark"] .settings-card {
+  border-color: #49454f;
+  background: rgba(41, 39, 48, 0.9);
+}
+
+body[data-theme="dark"] .settings-card p,
+body[data-theme="dark"] .settings-message,
+body[data-theme="dark"] .launcher-eyebrow,
+body[data-theme="dark"] .app-eyebrow,
+body[data-theme="dark"] .android-system-note,
+body[data-theme="dark"] .android-system-heading p,
+body[data-theme="dark"] .android-info-item span {
+  color: #c7c1ce;
+}
+
+body[data-theme="dark"] .launcher-app,
+body[data-theme="dark"] .sidebar .brand {
+  color: #e6e1e9;
+}
+
+body[data-theme="dark"] .launcher-app:hover {
+  background: rgba(79, 55, 139, 0.35);
+}
+
+body[data-theme="dark"] .settings-control select,
+body[data-theme="dark"] .tool-input,
+body[data-theme="dark"] .tool-textarea,
+body[data-theme="dark"] .calculator-display {
+  border-color: #625d6b;
+  background: #17151c;
+  color: #e6e1e9;
+}
+
+body[data-theme="dark"] .android-system-card {
+  border-color: #49454f;
+  background: linear-gradient(140deg, #302a40, #211f26 65%);
+}
+
+body[data-theme="dark"] .updates-list li {
+  border-color: #49454f;
+  background: #292730;
+}
+
+body[data-theme="dark"] .showcase-card {
+  border-color: #49454f;
+  background: linear-gradient(145deg, #302a40, #211f26);
+  color: #e6e1e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-theme="system"] {
+    color-scheme: dark;
+    --md-primary: #d0bcff;
+    --md-primary-container: #4f378b;
+    --md-on-primary-container: #eaddff;
+    --md-secondary-container: #4a4458;
+    --md-surface: #211f26;
+    --md-surface-low: #292730;
+    --md-outline: #49454f;
+    --md-on-surface: #e6e1e9;
+    background: linear-gradient(155deg, #29283f, #131b2f);
+    color: #e6e1e9;
+  }
+
+  body[data-theme="system"][data-wallpaper="aurora"] {
+    background:
+      radial-gradient(ellipse at 18% 0%, rgba(118, 102, 171, 0.35), transparent 44%),
+      linear-gradient(160deg, #211f32, #11131f);
+  }
+
+  body[data-theme="system"][data-wallpaper="sunset"] {
+    background:
+      radial-gradient(ellipse at 80% 5%, rgba(160, 94, 103, 0.32), transparent 42%),
+      linear-gradient(150deg, #28202b, #171923);
+  }
+
+  body[data-theme="system"] .sidebar,
+  body[data-theme="system"] .android-dock {
+    border-color: rgba(73, 69, 79, 0.9);
+    background: rgba(33, 31, 38, 0.9);
+  }
+
+  body[data-theme="system"] .android-status-bar,
+  body[data-theme="system"] .sidebar nav a.device-app-link,
+  body[data-theme="system"] .android-dock a.device-app-link,
+  body[data-theme="system"] .launcher-app,
+  body[data-theme="system"] .sidebar .brand {
+    color: #e6e1e9;
+  }
+
+  body[data-theme="system"] main,
+  body[data-theme="system"] .tool-card,
+  body[data-theme="system"] .stat-card,
+  body[data-theme="system"] .android-info-item {
+    border-color: #49454f;
+    background: rgba(33, 31, 38, 0.96);
+    color: #e6e1e9;
+  }
+
+  body[data-theme="system"] .launcher-section,
+  body[data-theme="system"] .settings-card {
+    border-color: #49454f;
+    background: rgba(41, 39, 48, 0.9);
+  }
+
+  body[data-theme="system"] .settings-card p,
+  body[data-theme="system"] .settings-message,
+  body[data-theme="system"] .launcher-eyebrow,
+  body[data-theme="system"] .app-eyebrow,
+  body[data-theme="system"] .android-system-note,
+  body[data-theme="system"] .android-system-heading p,
+  body[data-theme="system"] .android-info-item span {
+    color: #c7c1ce;
+  }
+
+  body[data-theme="system"] .launcher-app:hover {
+    background: rgba(79, 55, 139, 0.35);
+  }
+
+  body[data-theme="system"] .settings-control select,
+  body[data-theme="system"] .tool-input,
+  body[data-theme="system"] .tool-textarea,
+  body[data-theme="system"] .calculator-display {
+    border-color: #625d6b;
+    background: #17151c;
+    color: #e6e1e9;
+  }
+
+  body[data-theme="system"] .android-system-card {
+    border-color: #49454f;
+    background: linear-gradient(140deg, #302a40, #211f26 65%);
+  }
+
+  body[data-theme="system"] .updates-list li {
+    border-color: #49454f;
+    background: #292730;
+  }
+
+  body[data-theme="system"] .showcase-card {
+    border-color: #49454f;
+    background: linear-gradient(145deg, #302a40, #211f26);
+    color: #e6e1e9;
+  }
+}
+
+body[data-theme="dark"][data-accent="ocean"] {
+  --md-primary: #8fcaff;
+  --md-primary-container: #004a77;
+  --md-on-primary-container: #cce5ff;
+  --md-secondary-container: #30465a;
+}
+
+body[data-theme="dark"][data-accent="mint"] {
+  --md-primary: #8bd5af;
+  --md-primary-container: #005136;
+  --md-on-primary-container: #b9f1d4;
+  --md-secondary-container: #294b3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-theme="system"][data-accent="ocean"] {
+    --md-primary: #8fcaff;
+    --md-primary-container: #004a77;
+    --md-on-primary-container: #cce5ff;
+    --md-secondary-container: #30465a;
+  }
+
+  body[data-theme="system"][data-accent="mint"] {
+    --md-primary: #8bd5af;
+    --md-primary-container: #005136;
+    --md-on-primary-container: #b9f1d4;
+    --md-secondary-container: #294b3b;
+  }
+}
+
+body.lock-screen-page,
+body.screensaver-page {
+  min-height: 100vh;
+  padding: 0;
+  overflow: hidden;
+  background: #10172b;
+}
+
+.lockscreen {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px 32px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(176, 143, 255, 0.48), transparent 40%),
+    radial-gradient(ellipse at 90% 80%, rgba(77, 151, 196, 0.3), transparent 42%),
+    linear-gradient(160deg, #24203c, #111a2d 68%);
+  color: white;
+  text-align: center;
+}
+
+.lockscreen-settings {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: white;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.lockscreen-status,
+.screensaver-brand {
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.lockscreen-status span {
+  display: block;
+  margin-top: 10px;
+  color: #b8f2d5;
+  letter-spacing: 0.1em;
+}
+
+.lockscreen-time {
+  font-size: clamp(76px, 22vw, 118px);
+  font-weight: 300;
+  letter-spacing: -0.09em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.lockscreen-date {
+  margin: 14px 0 44px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 17px;
+}
+
+.lockscreen-notification {
+  display: flex;
+  width: min(100%, 340px);
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  text-align: left;
+  backdrop-filter: blur(18px);
+}
+
+.notification-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: #eaddff;
+  color: #4f378b;
+  font-size: 21px;
+}
+
+.lockscreen-notification strong,
+.lockscreen-notification small {
+  display: block;
+}
+
+.lockscreen-notification small {
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.unlock-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 34px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+}
+
+.unlock-button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.lockscreen-note {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  left: 20px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
+}
+
+.screensaver {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(48, 58, 103, 0.5), transparent 48%),
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.8) 1px, transparent 2px),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.65) 1px, transparent 2px),
+    #10172b;
+  background-size: auto, 110px 130px, 170px 190px, auto;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+}
+
+.screensaver-orb {
+  position: absolute;
+  z-index: -1;
+  width: min(62vw, 300px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(1px);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.screensaver-orb-one {
+  top: 10%;
+  left: -22%;
+  background: radial-gradient(circle at 35% 35%, #f5d0fe, #8b5cf6 45%, transparent 72%);
+  animation: ambient-float-one 24s ease-in-out infinite alternate;
+}
+
+.screensaver-orb-two {
+  right: -24%;
+  bottom: 5%;
+  background: radial-gradient(circle at 35% 35%, #bae6fd, #0ea5e9 46%, transparent 72%);
+  animation: ambient-float-two 30s ease-in-out infinite alternate;
+}
+
+.screensaver-content {
+  padding: 24px;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.22);
+}
+
+.screensaver-brand {
+  margin-bottom: 20px;
+}
+
+.screensaver-time {
+  display: block;
+  font-size: clamp(80px, 23vw, 140px);
+  font-weight: 250;
+  letter-spacing: -0.09em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.screensaver-date {
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 17px;
+}
+
+.screensaver-weather {
+  margin-top: 50px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+}
+
+.screensaver-controls {
+  position: absolute;
+  right: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.screensaver-controls button {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+}
+
+.screensaver-controls button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.screensaver-message {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  left: 12px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+}
+
+@keyframes ambient-float-one {
+  to { transform: translate(32vw, 48vh) scale(1.16); }
+}
+
+@keyframes ambient-float-two {
+  to { transform: translate(-34vw, -42vh) scale(0.82); }
+}
+
+@media (min-width: 720px) {
+  body:not(.screensaver-page) {
+    width: min(520px, calc(100vw - 48px));
+    min-height: calc(100vh - 48px);
+    margin: 24px auto;
+    border: 8px solid #25222b;
+    border-radius: 48px;
+    box-shadow: 0 28px 80px rgba(23, 18, 31, 0.3);
+  }
+
+  body:not(.screensaver-page) .android-dock {
+    width: min(calc(100vw - 48px), 480px);
+  }
+
+  body.lock-screen-page {
+    min-height: calc(100vh - 48px);
+  }
+
+  body.lock-screen-page .lockscreen {
+    min-height: calc(100vh - 64px);
+    border-radius: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-card {
+    padding: 15px;
+  }
+
+  .settings-control {
+    grid-template-columns: minmax(0, 1fr) minmax(115px, 1fr);
+  }
+
+  .screensaver-controls {
+    flex-direction: column;
+  }
+
+  .screensaver-controls button {
+    width: min(100%, 260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screensaver-orb-one,
+  .screensaver-orb-two {
+    animation: none;
   }
 }

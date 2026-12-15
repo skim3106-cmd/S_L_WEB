@@ -1,10 +1,19 @@
-const CACHE_NAME = "s-l-web-v4";
+const CACHE_NAME = "s-l-web-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./boot.html",
+  "./boot.js",
+  "./files.html",
+  "./files.js",
+  "./corrupted.html",
+  "./corrupted.js",
   "./games.html",
   "./tools.html",
   "./tools.js",
+  "./recovery.html",
+  "./recovery.js",
+  "./pin-lock.js",
   "./embed.html",
   "./showcase.html",
   "./stats.html",

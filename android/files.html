@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6750a4" />
+    <title>Files | S_L Android</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+    <script src="files.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">S_L // Android</a>
+      <nav aria-label="Apps"></nav>
+    </aside>
+    <div class="content">
+      <main class="files-main">
+        <p class="app-eyebrow">SYSTEM APP</p>
+        <h1>Files</h1>
+        <p>This file manager is a simulation. It does not read or delete files on your device.</p>
+        <section class="files-card" aria-labelledby="systemFilesHeading">
+          <h2 id="systemFilesHeading">System</h2>
+          <p>Deleting a simulated system file will interrupt Android and open Recovery.</p>
+          <ul id="systemFilesList" class="files-list"></ul>
+        </section>
+        <section class="files-card" aria-labelledby="downloadsHeading">
+          <h2 id="downloadsHeading">Downloads</h2>
+          <ul id="downloadsList" class="files-list"></ul>
+        </section>
+        <p id="filesStatus" class="settings-message" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,179 @@
+:root {
+  color-scheme: dark;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  background: #080d12;
+  color: #b6f2c5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(35, 83, 64, 0.38), transparent 55%),
+    #080d12;
+}
+
+#sandCanvas {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bootloader-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100%, 980px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 56px);
+}
+
+.bootloader-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #70d997;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.bootloader-header p {
+  margin: 0;
+}
+
+.bootloader-header span,
+.bootloader-disclaimer,
+.bootloader-help,
+.bootloader-shell footer {
+  color: #82918a;
+}
+
+.bootloader-terminal {
+  width: min(100%, 640px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 38px);
+  border: 1px solid rgba(112, 217, 151, 0.32);
+  background: rgba(7, 14, 14, 0.82);
+  box-shadow: 0 0 50px rgba(34, 196, 101, 0.08);
+}
+
+.bootloader-line {
+  margin: 0 0 8px;
+  color: #9ab2a3;
+}
+
+.bootloader-line span {
+  color: #70d997;
+}
+
+.bootloader-disclaimer {
+  margin: 18px 0 44px;
+  font-size: 12px;
+}
+
+.bootloader-terminal h1 {
+  margin: 0 0 8px;
+  color: #e0ffe8;
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 600;
+}
+
+.bootloader-help {
+  margin: 0 0 24px;
+  font-size: 13px;
+}
+
+.bootloader-help code {
+  color: #d7ecb0;
+}
+
+.boot-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.boot-target {
+  display: grid;
+  width: 150px;
+  aspect-ratio: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  border: 1px solid #70d997;
+  background: #10251b;
+  color: #e0ffe8;
+  cursor: pointer;
+  font: inherit;
+  transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.boot-target:hover,
+.boot-target:focus-visible {
+  background: #183a28;
+  box-shadow: 0 0 24px rgba(112, 217, 151, 0.25);
+  transform: translateY(-2px);
+}
+
+.boot-target-icon {
+  font-size: 38px;
+}
+
+.boot-target small {
+  color: #91b7a0;
+}
+
+.bootloader-status {
+  min-height: 1.5em;
+  margin: 22px 0 0;
+  color: #d7ecb0;
+  font-size: 13px;
+}
+
+.bootloader-shell footer {
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .bootloader-shell {
+    padding: 22px;
+  }
+
+  .bootloader-terminal {
+    padding: 22px;
+  }
+
+  .boot-target {
+    width: 126px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

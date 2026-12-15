@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="offline.js" defer></script>
     <script src="device-ui.js" defer></script>
+    <script src="pin-lock.js" defer></script>
     <script src="settings.js" defer></script>
   </head>
   <body>
@@ -79,11 +80,44 @@
           <div class="settings-card-icon" aria-hidden="true">▣</div>
           <div>
             <h2 id="securityHeading">Lock screen</h2>
-            <p>The lock screen is a visual demo and does not protect your account or device.</p>
+            <p>The optional PIN is a browser demo only; it does not protect your account or device.</p>
           </div>
           <div class="settings-actions">
             <a class="settings-action" href="lockscreen.html">Lock this screen</a>
           </div>
+          <form id="lockPinForm" class="lock-pin-form">
+            <label class="lock-pin-control" for="lockPinSetting">
+              <span>Set a 4–8 digit PIN</span>
+              <input
+                id="lockPinSetting"
+                type="password"
+                inputmode="numeric"
+                autocomplete="new-password"
+                pattern="[0-9]{4,8}"
+                minlength="4"
+                maxlength="8"
+                aria-describedby="pinMessage"
+              />
+            </label>
+            <div class="settings-actions">
+              <button type="submit" class="settings-action" id="saveLockPin">Save PIN</button>
+              <button type="button" class="settings-action" id="removeLockPin">Remove PIN</button>
+            </div>
+          </form>
+          <p id="pinMessage" class="settings-update-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="settings-card" aria-labelledby="websiteUpdateHeading">
+          <div class="settings-card-icon" aria-hidden="true">↻</div>
+          <div>
+            <h2 id="websiteUpdateHeading">Website update</h2>
+            <p>Check for the newest published release and reload the latest site.</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="settings-action" id="checkForUpdates">Check and update</button>
+            <a class="settings-action" href="updates.html">View releases</a>
+          </div>
+          <p id="updateMessage" class="settings-update-message" role="status" aria-live="polite"></p>
         </section>
 
         <p id="settingsMessage" class="settings-message" role="status" aria-live="polite">

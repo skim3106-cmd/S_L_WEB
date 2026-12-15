@@ -2,6 +2,23 @@
   const storageKey = "slWebAndroidSettings";
   const saverReturnKey = "slWebScreensaverReturn";
   const lockReturnKey = "slWebLockscreenReturn";
+  const recoveryTapKey = "slWebRecoveryTapCount";
+  const recoveryUnlockedKey = "slWebRecoveryAdvancedUnlocked";
+  const systemCorruptedKey = "slWebAndroidSystemCorrupted";
+  const isRecoveryPage = location.pathname.endsWith("/recovery.html");
+  const isCorruptedPage = location.pathname.endsWith("/corrupted.html");
+
+  if (!isRecoveryPage && !isCorruptedPage) {
+    try {
+      if (localStorage.getItem(systemCorruptedKey) === "true") {
+        window.location.replace("corrupted.html");
+        return;
+      }
+    } catch (error) {
+      console.warn("Android demo status could not be read.", error);
+    }
+  }
+
   const defaults = {
     theme: "system",
     accent: "lavender",
@@ -66,9 +83,11 @@
     ["showcase.html", "Showcase", "◉"],
     ["games.html", "Arcade", "▦"],
     ["tools.html", "Tools", "⌘"],
+    ["files.html", "Files", "▤"],
     ["updates.html", "Updates", "↻"],
     ["settings.html", "Settings", "⚙"],
     ["lockscreen.html", "Lock", "●"],
+    ["recovery.html", "Recovery", "⟳"],
     ["screensaver.html", "Screensaver", "✧"]
   ];
 
@@ -172,8 +191,10 @@
       ["index.html", "Home", "⌂"],
       ["index.html#apps", "Apps", "▦"],
       ["screensaver.html", "Saver", "✧"],
+      ["files.html", "Files", "▤"],
       ["settings.html", "Settings", "⚙"],
-      ["lockscreen.html", "Lock", "●"]
+      ["lockscreen.html", "Lock", "●"],
+      ["recovery.html", "Recovery", "⟳"]
     ]) {
       const link = document.createElement("a");
       addIconLink(link, href, label, icon);
@@ -195,6 +216,18 @@
       const link = event.target.closest("a[href]");
       if (!link) return;
       const target = new URL(link.href, location.href).pathname;
+      if (target.endsWith("/recovery.html")) {
+        try {
+          if (localStorage.getItem(recoveryUnlockedKey) !== "true") {
+            const taps = Number(localStorage.getItem(recoveryTapKey)) || 0;
+            const nextTap = Math.min(taps + 1, 10);
+            localStorage.setItem(recoveryTapKey, String(nextTap));
+            if (nextTap === 10) localStorage.setItem(recoveryUnlockedKey, "true");
+          }
+        } catch (error) {
+          console.warn("Recovery tap progress could not be saved in this browser.", error);
+        }
+      }
       if (target.endsWith("/screensaver.html")) saveReturnAddress(saverReturnKey);
       if (target.endsWith("/lockscreen.html")) saveReturnAddress(lockReturnKey);
     });

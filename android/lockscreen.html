@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="offline.js" defer></script>
     <script src="device-ui.js" defer></script>
+    <script src="pin-lock.js" defer></script>
     <script src="lockscreen.js" defer></script>
   </head>
   <body class="lock-screen-page">
@@ -20,9 +21,25 @@
         <span class="notification-icon" aria-hidden="true">◉</span>
         <span><strong>All caught up</strong><small>No new notifications</small></span>
       </div>
-      <button type="button" id="unlockDevice" class="unlock-button">
-        <span aria-hidden="true">↑</span> Swipe or tap to unlock
-      </button>
+      <form id="unlockForm" class="lockscreen-unlock-form">
+        <label id="lockPinEntry" class="lockscreen-pin" for="lockPinInput" hidden>
+          <span>Enter PIN to unlock</span>
+          <input
+            id="lockPinInput"
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            pattern="[0-9]{4,8}"
+            minlength="4"
+            maxlength="8"
+            aria-describedby="lockPinError"
+          />
+        </label>
+        <p id="lockPinError" class="lockscreen-pin-error" role="alert" aria-live="polite"></p>
+        <button type="submit" id="unlockDevice" class="unlock-button">
+          <span aria-hidden="true">↑</span> Swipe or tap to unlock
+        </button>
+      </form>
       <p class="lockscreen-note">This is a visual lock-screen demo, not device security.</p>
     </main>
   </body>

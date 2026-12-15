@@ -9,6 +9,17 @@ fail() {
   exit 1
 }
 
+PUBLISH_COMMIT_STARTED=0
+cancel_publish() {
+  if (( PUBLISH_COMMIT_STARTED )); then
+    printf '\nInterrupted during commit or push; check local and remote status before retrying.\n' >&2
+  else
+    printf '\nCancelled; no release commit or push was started.\n' >&2
+  fi
+  exit 130
+}
+trap cancel_publish INT
+
 command -v git >/dev/null 2>&1 || fail "Git is required."
 command -v python3 >/dev/null 2>&1 || fail "Python 3 is required."
 command -v nano >/dev/null 2>&1 || fail "nano is required."
@@ -20,10 +31,120 @@ run_step() {
   python3 "$ROOT/terminal-ui.py" "$label" -- "$@"
 }
 
+write_local_description() {
+  local status status_line path numstat added removed draft file_label
+  local pages=0 scripts=0 styles=0 docs=0 other=0 added_lines=0 removed_lines=0
+  local -a changed_paths=() categories=() examples=()
+
+  status="$(git status --short --untracked-files=all)" || fail "Could not inspect changed file names."
+  while IFS= read -r status_line; do
+    path="${status_line:3}"
+    [[ -n "$path" && "$path" != "$update_file" ]] || continue
+    changed_paths+=("$path")
+    case "$path" in
+      *.html) pages=$((pages + 1)) ;;
+      *.js|*.py|*.sh|mainpage|publish) scripts=$((scripts + 1)) ;;
+      *.css) styles=$((styles + 1)) ;;
+      *.md|*.txt) docs=$((docs + 1)) ;;
+      *) other=$((other + 1)) ;;
+    esac
+  done <<< "$status"
+
+  if (( ${#changed_paths[@]} == 0 )); then
+    printf 'No changed files found; write the release description manually.\n'
+    return 1
+  fi
+
+  numstat="$(git diff --numstat)" || fail "Could not calculate change statistics."
+  while IFS=$'\t' read -r added removed _; do
+    [[ "$added" =~ ^[0-9]+$ ]] && added_lines=$((added_lines + added))
+    [[ "$removed" =~ ^[0-9]+$ ]] && removed_lines=$((removed_lines + removed))
+  done <<< "$numstat"
+
+  (( pages > 0 )) && categories+=("$pages HTML page(s)")
+  (( scripts > 0 )) && categories+=("$scripts script(s)")
+  (( styles > 0 )) && categories+=("$styles stylesheet(s)")
+  (( docs > 0 )) && categories+=("$docs document(s)")
+  (( other > 0 )) && categories+=("$other other file(s)")
+  for path in "${changed_paths[@]}"; do
+    examples+=("${path##*/}")
+    (( ${#examples[@]} == 3 )) && break
+  done
+
+  if (( ${#changed_paths[@]} == 1 )); then
+    file_label="file"
+  else
+    file_label="files"
+  fi
+  printf -v draft 'Updated %d changed %s' "${#changed_paths[@]}" "$file_label"
+  if (( ${#categories[@]} > 0 )); then
+    printf -v status '%s, ' "${categories[@]}"
+    draft+=" (${status%, })"
+  fi
+  printf -v status '%s, ' "${examples[@]}"
+  draft+="; including ${status%, }"
+  draft+="; tracked diff: +${added_lines}/-${removed_lines} lines."
+
+  printf '%s\n' "$draft" > "$update_file" || fail "Could not save the local draft."
+  printf 'Local metadata-only draft saved; review and edit it in nano before publishing.\n'
+}
+
+write_ai_description() {
+  local changed_files path source_files="" ai_prompt draft
+  changed_files="$(
+    {
+      git diff --name-only HEAD
+      git ls-files --others --exclude-standard
+    } | LC_ALL=C sort -u
+  )" || fail "Could not identify changed source files."
+
+  while IFS= read -r path; do
+    [[ -f "$path" ]] || continue
+    case "$path" in
+      *.html|*.css|*.js|*.py|*.sh|mainpage|publish)
+        source_files+="- $path"$'\n'
+        ;;
+    esac
+  done <<< "$changed_files"
+  [[ -n "$source_files" ]] || fail "No changed source files are available for the AI writer."
+
+  printf 'Copilot will read the changed source files listed below to draft release notes.\n'
+  printf '%s' "$source_files"
+  printf 'This sends source context to your Copilot service; do not continue if it contains secrets.\n'
+  if ! read -r -p 'Continue with the AI draft? [y/N] ' confirm_ai; then
+    printf 'Cancelled; no files changed.\n'
+    exit 0
+  fi
+  [[ "${confirm_ai,,}" == "y" || "${confirm_ai,,}" == "yes" ]] \
+    || { printf 'Cancelled; no files changed.\n'; exit 0; }
+
+  ai_prompt="Read the contents of these changed source files in the current repository, then write a concise, factual, user-facing release description based on the actual changes. Do not modify files, run commands, invent features, or include a heading. Output only the description.
+
+Changed source files:
+$source_files"
+  if ! draft="$(copilot --prompt "$ai_prompt" --silent --no-custom-instructions -C "$ROOT")"; then
+    fail "Copilot could not draft the release description."
+  fi
+  draft="${draft#"${draft%%[![:space:]]*}"}"
+  draft="${draft%"${draft##*[![:space:]]}"}"
+  [[ -n "$draft" ]] || fail "Copilot returned an empty release description."
+  printf '%s\n' "$draft" > "$update_file" || fail "Could not save the Copilot draft."
+  printf 'AI draft saved; review and edit it in nano before publishing.\n'
+}
+
 branch="$(git branch --show-current)"
 [[ "$branch" == "main" ]] || fail "Switch to the main branch before publishing (current branch: ${branch:-detached HEAD})."
 git remote get-url origin >/dev/null 2>&1 || fail "A Git remote named origin is required."
-git diff --cached --quiet || fail "There are already staged changes. Commit or unstage them before publishing."
+staged_changes="$(git diff --cached --name-only)" || fail "Could not inspect staged changes."
+if [[ -n "$staged_changes" ]]; then
+  printf 'These staged changes will be included in the release commit:\n%s\n' "$staged_changes"
+  if ! read -r -p 'Continue with these staged changes? [y/N] ' confirm_staged; then
+    printf 'Cancelled; no files changed.\n'
+    exit 0
+  fi
+  [[ "${confirm_staged,,}" == "y" || "${confirm_staged,,}" == "yes" ]] \
+    || { printf 'Cancelled; no files changed.\n'; exit 0; }
+fi
 
 latest_release="$(awk '/^## Updates$/ { in_updates=1; next } in_updates && /^- \*\*/ { print; exit }' README.md)"
 if [[ "$latest_release" =~ ^-\ \*\*([0-9]+)\.([0-9]+)\.([0-9]+)\*\* ]]; then
@@ -32,16 +153,19 @@ if [[ "$latest_release" =~ ^-\ \*\*([0-9]+)\.([0-9]+)\.([0-9]+)\*\* ]]; then
   patch="${BASH_REMATCH[3]}"
   patch_version="${major}.${minor}.$((10#$patch + 1))"
   minor_version="${major}.$((10#$minor + 1)).0"
+  major_version="$((10#$major + 1)).0.0"
 
   printf 'Latest published version: %s.%s.%s\n' "$major" "$minor" "$patch"
   printf 'Choose the update type:\n'
   printf '  1) Patch fix -> %s\n' "$patch_version"
   printf '  2) Minor update -> %s\n' "$minor_version"
-  read -r -p 'Update type [1-2]: ' choice
+  printf '  3) Major update -> %s\n' "$major_version"
+  read -r -p 'Update type [1-3]: ' choice
   case "$choice" in
     1) version="$patch_version" ;;
     2) version="$minor_version" ;;
-    *) fail "Choose 1 for a patch or 2 for a minor update." ;;
+    3) version="$major_version" ;;
+    *) fail "Choose 1 for a patch, 2 for a minor update, or 3 for a major update." ;;
   esac
 else
   printf 'No previous release found. The first release will be 1.0.0.\n'
@@ -52,15 +176,62 @@ else
 fi
 
 update_file="update${version}.txt"
+if command -v copilot >/dev/null 2>&1; then
+  printf 'Write the release description:\n'
+  printf '  1) Draft with AI by reading changed source files\n'
+  printf '  2) Create a local draft from changed file names and line counts\n'
+  printf '  3) Write manually\n'
+  read -r -p 'Description method [1-3]: ' description_method
+else
+  printf 'Copilot CLI not found; choose a local draft or write manually:\n'
+  printf '  1) Create a local draft from changed file names and line counts\n'
+  printf '  2) Write manually\n'
+  read -r -p 'Description method [1-2]: ' description_method
+fi
+case "$description_method" in
+  1)
+    if command -v copilot >/dev/null 2>&1; then
+      write_ai_description
+    else
+      if ! write_local_description; then
+        printf 'Opening the manual description editor instead.\n'
+      fi
+    fi
+    ;;
+  2)
+    if command -v copilot >/dev/null 2>&1; then
+      if ! write_local_description; then
+        printf 'Opening the manual description editor instead.\n'
+      fi
+    fi
+    ;;
+  3)
+    if ! command -v copilot >/dev/null 2>&1; then
+      fail "Choose 1 for a local draft or 2 to write manually."
+    fi
+    ;;
+  *)
+    if command -v copilot >/dev/null 2>&1; then
+      fail "Choose 1 for an AI draft, 2 for a local draft, or 3 to write manually."
+    else
+      fail "Choose 1 for a local draft or 2 to write manually."
+    fi
+    ;;
+esac
+
 printf 'Write one change per line in %s; long lines wrap and line numbers are on.\n' "$update_file"
 printf 'In nano, press Ctrl+O to save, Enter to confirm, then Ctrl+X to exit.\n'
-nano --linenumbers --softwrap "$update_file" || fail "nano did not exit successfully."
+nano --linenumbers --softwrap "$update_file" || fail "The release-note editor did not exit successfully."
 [[ -f "$update_file" ]] || fail "No update description file was saved."
 release_note="$(<"$update_file")"
 [[ -n "${release_note//[[:space:]]/}" ]] || fail "The update description cannot be empty."
 printf '\nVersion: %s\nUpdate: %s\n' "$version" "$release_note"
-read -r -p 'Update the README and Updates page, commit, and push to GitHub? [y/N] ' confirm
-[[ "$confirm" == "y" || "$confirm" == "Y" ]] || { printf 'Cancelled; no files changed.\n'; exit 0; }
+if ! read -r -p 'Update the README and Updates page, commit, and push to GitHub? [y/N] ' confirm; then
+  printf 'Cancelled; no release commit or push was started.\n'
+  exit 0
+fi
+[[ "$confirm" == "y" || "$confirm" == "Y" ]] \
+  || { printf 'Cancelled; no release commit or push was started.\n'; exit 0; }
 
 VERSION="$version" RELEASE_NOTE="$release_note" python3 - <<'PY'
 import html
@@ -78,7 +249,7 @@ markdown_note = "\n  ".join(
 )
 readme_path = root / "README.md"
 readme = readme_path.read_text(encoding="utf-8").rstrip()
-updates_path = root / "updates.html"
+updates_path = root / "android" / "updates.html"
 updates = updates_path.read_text(encoding="utf-8")
 list_marker = '<ol id="updates-list" class="updates-list">'
 if updates.count(list_marker) != 1:
@@ -101,36 +272,23 @@ updates = updates.replace(list_marker, list_marker + "\n          " + entry, 1)
 updates_path.write_text(updates, encoding="utf-8")
 PY
 
+git add -u -- .
 git add -- \
-  .github/workflows/pages.yml \
   README.md \
-  device-ui.js \
-  embed.html \
-  games.html \
+  android \
+  bootloader.css \
+  bootloader.js \
   index.html \
-  lockscreen.html \
-  lockscreen.js \
   mainpage \
-  offline.html \
-  offline.js \
+  mainpage-settings.py \
   publish \
+  preview.py \
   screensaver.py \
-  screensaver.html \
-  screensaver.js \
-  showcase.html \
-  settings.html \
-  settings.js \
-  stats.html \
-  styles.css \
-  service-worker.js \
   terminal-ui.py \
-  tools.html \
-  tools.js \
-  "$update_file" \
-  updates.html
-git add -u -- about.html contact.html gallery.html projects.html services.html
+  "$update_file"
 
 git diff --cached --quiet && fail "Nothing to commit."
+PUBLISH_COMMIT_STARTED=1
 run_step "Packing v$version into the launch rocket" git commit \
   -m "Publish v$version update" \
   -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"

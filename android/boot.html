@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05090e" />
+    <title>Android BIOS Simulation | S_L</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="boot.js" defer></script>
+  </head>
+  <body class="android-boot-page">
+    <main class="android-boot-screen">
+      <p class="android-boot-brand">S_L // ANDROID BIOS SIMULATION</p>
+      <pre id="bootLog" class="android-boot-log" aria-live="polite">S_L WEB SYSTEM FIRMWARE
+--------------------------------
+SIMULATED STARTUP - NOT DEVICE BIOS
+
+Powering on virtual device...</pre>
+      <div class="android-boot-progress" role="progressbar" aria-label="Starting Android" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="bootProgress"></span>
+      </div>
+      <p id="bootStatus" class="android-boot-status" role="status">Initializing web environment…</p>
+      <p class="android-boot-note">This is a visual simulation. Websites cannot read or run your phone's BIOS.</p>
+      <a class="android-boot-skip" href="index.html">Continue to Android</a>
+    </main>
+  </body>
+</html>

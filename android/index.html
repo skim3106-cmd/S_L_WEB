@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6750a4" />
+    <title>Android Home | My Website</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+  </head>
+
+  <body class="terminal-home">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">My Website</a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="index.html">Home</a>
+        <a href="showcase.html">Showcase</a>
+        <a href="games.html">Games</a>
+        <a href="tools.html">Tools</a>
+        <a href="updates.html">Updates</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <main>
+        <h1>Android Home</h1>
+        <p>Your apps, tools, and projects in one place.</p>
+        <section class="launcher-section" id="apps" aria-labelledby="appsHeading">
+          <div class="launcher-heading">
+            <div>
+              <p class="launcher-eyebrow">YOUR DEVICE</p>
+              <h2 id="appsHeading">All apps</h2>
+            </div>
+            <a class="launcher-settings-link" href="settings.html" aria-label="Open Settings">⚙</a>
+          </div>
+          <div class="launcher-grid">
+            <a class="launcher-app" href="index.html#terminal">
+              <span class="launcher-icon icon-terminal" aria-hidden="true">&gt;_</span>
+              <span>Terminal</span>
+            </a>
+            <a class="launcher-app" href="showcase.html">
+              <span class="launcher-icon icon-showcase" aria-hidden="true">◉</span>
+              <span>Showcase</span>
+            </a>
+            <a class="launcher-app" href="games.html">
+              <span class="launcher-icon icon-games" aria-hidden="true">▦</span>
+              <span>Arcade</span>
+            </a>
+            <a class="launcher-app" href="tools.html">
+              <span class="launcher-icon icon-tools" aria-hidden="true">⌘</span>
+              <span>Tools</span>
+            </a>
+            <a class="launcher-app" href="files.html">
+              <span class="launcher-icon icon-files" aria-hidden="true">▤</span>
+              <span>Files</span>
+            </a>
+            <a class="launcher-app" href="updates.html">
+              <span class="launcher-icon icon-updates" aria-hidden="true">↻</span>
+              <span>Updates</span>
+            </a>
+            <a class="launcher-app" href="settings.html">
+              <span class="launcher-icon icon-settings" aria-hidden="true">⚙</span>
+              <span>Settings</span>
+            </a>
+            <a class="launcher-app" href="lockscreen.html">
+              <span class="launcher-icon icon-lock" aria-hidden="true">●</span>
+              <span>Lock screen</span>
+            </a>
+            <a class="launcher-app" href="recovery.html">
+              <span class="launcher-icon icon-recovery" aria-hidden="true">⟳</span>
+              <span>Recovery</span>
+            </a>
+            <a class="launcher-app" href="screensaver.html">
+              <span class="launcher-icon icon-saver" aria-hidden="true">✧</span>
+              <span>Screensaver</span>
+            </a>
+          </div>
+        </section>
+        <h2 id="terminal">Terminal app</h2>
+        <p>Type <code>help</code> to explore the terminal commands.</p>
+        <section class="terminal" aria-label="Interactive web terminal">
+          <div class="terminal-titlebar" aria-hidden="true">
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-title">web-terminal</span>
+          </div>
+          <div class="terminal-screen">
+            <div id="terminalOutput" class="terminal-output" role="log" aria-live="polite">
+              <p class="terminal-line">Welcome. Type <span class="terminal-accent">help</span> to see available commands.</p>
+            </div>
+            <form id="terminalForm" class="terminal-prompt">
+              <label for="terminalInput" class="terminal-user">guest@web</label>
+              <span class="terminal-symbol" aria-hidden="true">:~$</span>
+              <input id="terminalInput" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command" autofocus />
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const terminalForm = document.querySelector("#terminalForm");
+      const terminalInput = document.querySelector("#terminalInput");
+      const terminalOutput = document.querySelector("#terminalOutput");
+      const commandHistory = [];
+      const terminalStartedAt = Date.now();
+      const sitePages = {
+        home: "index.html",
+        index: "index.html",
+        gallery: "showcase.html",
+        showcase: "showcase.html",
+        games: "games.html",
+        tools: "tools.html",
+        stats: "showcase.html",
+        updates: "updates.html",
+        files: "files.html",
+        settings: "settings.html",
+        lock: "lockscreen.html",
+        lockscreen: "lockscreen.html",
+        saver: "screensaver.html",
+        screensaver: "screensaver.html"
+      };
+
+      function addTerminalLine(text, className = "terminal-line") {
+        const line = document.createElement("p");
+        line.className = className;
+        line.textContent = text;
+        terminalOutput.append(line);
+      }
+
+      function getBrowserName() {
+        const userAgent = navigator.userAgent;
+        if (userAgent.includes("Edg/")) return "Microsoft Edge";
+        if (userAgent.includes("Firefox/")) return "Mozilla Firefox";
+        if (userAgent.includes("Chrome/")) return "Google Chrome";
+        if (userAgent.includes("Safari/")) return "Safari";
+        return "Unknown browser";
+      }
+
+      function getPlatformName() {
+        const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+        if (/windows/i.test(platform)) return "Windows";
+        if (/mac/i.test(platform)) return "macOS";
+        if (/android/i.test(platform)) return "Android";
+        if (/iphone|ipad|ios/i.test(platform)) return "iOS";
+        if (/linux/i.test(platform)) return "Linux";
+        return "Unknown platform";
+      }
+
+      function showNeofetch() {
+        const details = [
+          "guest@web",
+          "----------------",
+          `OS: ${getPlatformName()} (browser)`,
+          `Browser: ${getBrowserName()}`,
+          `Resolution: ${screen.width}x${screen.height}`,
+          `Language: ${navigator.language || "unknown"}`,
+          `Online: ${navigator.onLine ? "yes" : "no"}`,
+          "Shell: web-terminal"
+        ];
+        const rowCount = Math.max(6, details.length);
+        const logo = [
+          "       .--.",
+          "      |o_o |",
+          "      |:_/ |",
+          "     //   \\ \\",
+          "    (|     | )",
+          "   /'\\_   _/`\\",
+          "   \\___)=(___/"
+        ];
+        const block = document.createElement("div");
+        block.className = "terminal-neofetch";
+        const art = document.createElement("pre");
+        art.className = "terminal-logo";
+        art.textContent = Array.from({ length: rowCount }, (_, index) => logo[index] || "").join("\n");
+        const info = document.createElement("pre");
+        info.className = "terminal-info";
+        info.textContent = details.join("\n");
+        block.append(art, info);
+        terminalOutput.append(block);
+      }
+
+      addTerminalLine("guest@web:~$ neofetch", "terminal-command");
+      showNeofetch();
+
+      terminalForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const command = terminalInput.value.trim();
+        if (!command) return;
+
+        addTerminalLine(`guest@web:~$ ${command}`, "terminal-command");
+        terminalInput.value = "";
+        commandHistory.push(command);
+        if (commandHistory.length > 50) commandHistory.shift();
+
+        const [name, ...args] = command.split(/\s+/);
+        switch (name.toLowerCase()) {
+          case "neofetch":
+            showNeofetch();
+            break;
+          case "help":
+            addTerminalLine("Commands: neofetch, help, clear, echo <text>, date, time, today, whoami, pwd, ls, pages, history, uptime, device, online, random [min] [max], open <app> (including files)");
+            break;
+          case "clear":
+            terminalOutput.replaceChildren();
+            break;
+          case "echo":
+            addTerminalLine(args.join(" "));
+            break;
+          case "date":
+            addTerminalLine(new Date().toString());
+            break;
+          case "time":
+            addTerminalLine(new Date().toLocaleTimeString());
+            break;
+          case "today":
+            addTerminalLine(new Date().toLocaleDateString());
+            break;
+          case "whoami":
+            addTerminalLine("guest");
+            break;
+          case "pwd":
+            addTerminalLine("/home/guest");
+            break;
+          case "ls":
+            addTerminalLine(Object.values(sitePages).filter((page, index, pages) => pages.indexOf(page) === index).join("  "));
+            break;
+          case "pages":
+            addTerminalLine(Object.keys(sitePages).filter((page) => page !== "index").join(", "));
+            break;
+          case "history":
+            commandHistory.forEach((entry, index) => addTerminalLine(`${index + 1}  ${entry}`));
+            break;
+          case "uptime": {
+            const seconds = Math.floor((Date.now() - terminalStartedAt) / 1000);
+            addTerminalLine(`Web terminal active for ${seconds} second${seconds === 1 ? "" : "s"}`);
+            break;
+          }
+          case "device":
+            addTerminalLine(`Browser: ${getBrowserName()}; OS: ${getPlatformName()} (reported by browser); Display: ${screen.width} × ${screen.height}`);
+            break;
+          case "online":
+            addTerminalLine(navigator.onLine ? "Online" : "Offline");
+            break;
+          case "random": {
+            const minimum = args.length > 0 ? Number(args[0]) : 1;
+            const maximum = args.length > 1 ? Number(args[1]) : 100;
+            if (
+              args.length > 2 ||
+              !Number.isSafeInteger(minimum) ||
+              !Number.isSafeInteger(maximum) ||
+              minimum > maximum ||
+              maximum - minimum + 1 > Number.MAX_SAFE_INTEGER
+            ) {
+              addTerminalLine("Usage: random [whole-number minimum] [whole-number maximum] (default: 1 to 100)");
+              break;
+            }
+            addTerminalLine(String(minimum + Math.floor(Math.random() * (maximum - minimum + 1))));
+            break;
+          }
+          case "open": {
+            const requestedPage = args[0]?.toLowerCase().replace(/\.html$/, "");
+            const page = sitePages[requestedPage];
+            if (page) {
+              window.location.href = page;
+            } else {
+              addTerminalLine("Usage: open <app> (home, showcase, games, tools, files, updates, settings, lock, screensaver)");
+            }
+            break;
+          }
+          default:
+            addTerminalLine(`${name}: command not found. Type "help" for available commands.`);
+        }
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        terminalInput.focus();
+      });
+    </script>
+  </body>
+</html>

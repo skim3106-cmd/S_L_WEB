@@ -14,6 +14,10 @@ command -v python3 >/dev/null 2>&1 || fail "Python 3 is required."
 command -v nano >/dev/null 2>&1 || fail "nano is required."
 git rev-parse --show-toplevel >/dev/null 2>&1 || fail "Run this menu inside the website repository."
 
+settings_output="$(python3 "$ROOT/mainpage-settings.py" --read)" \
+  || fail "Could not read launchpad settings."
+IFS=$'\t' read -r LAUNCHER_THEME PREVIEW_PORT DEFAULT_ACTION SHOW_OPTIONAL_ACTIONS <<< "$settings_output"
+
 run_step() {
   local label="$1"
   shift
@@ -25,14 +29,30 @@ select_menu() {
     "RELEASE  |  Roll back latest publish"
     "RELEASE  |  Publish the next version"
     "BUILD    |  Edit website source"
-    "PAUSE    |  Drift through the starfield"
-    "COPILOT  |  Build an app from a prompt"
-    "COPILOT  |  Check usage and credits"
-    "EXIT     |  Leave the launchpad"
+    "BUILD    |  Live preview (auto-refresh)"
+    "SETTINGS |  Configure the launchpad"
   )
+  local -a menu_actions=(rollback publish edit preview settings)
+  if [[ "$SHOW_OPTIONAL_ACTIONS" == "1" ]]; then
+    menu_options+=(
+      "PAUSE    |  Drift through the starfield"
+      "COPILOT  |  Build an app from a prompt"
+      "COPILOT  |  Check usage and credits"
+    )
+    menu_actions+=(screensaver ai usage)
+  fi
+  menu_options+=("EXIT     |  Leave the launchpad")
+  menu_actions+=(exit)
   local count=${#menu_options[@]}
-  local selected=0 index key sequence drawn=0 padding text color
+  local selected=0 index key sequence drawn=0 padding text color raw_choice
   local screen_columns="${COLUMNS:-80}"
+
+  for index in "${!menu_actions[@]}"; do
+    if [[ "${menu_actions[index]}" == "$DEFAULT_ACTION" ]]; then
+      selected="$index"
+      break
+    fi
+  done
 
   if [[ -t 1 && "${TERM:-dumb}" != "dumb" ]] && command -v tput >/dev/null 2>&1; then
     screen_columns="$(tput cols 2>/dev/null || printf '80')"
@@ -43,7 +63,12 @@ select_menu() {
     for index in "${!menu_options[@]}"; do
       printf '  %d) %s\n' "$((index + 1))" "${menu_options[index]}"
     done
-    read -r -p "Choose [1-$count]: " choice
+    if ! read -r -p "Choose [1-$count]: " raw_choice; then
+      fail "Could not read the menu selection."
+    fi
+    [[ "$raw_choice" =~ ^[0-9]+$ ]] || fail "Enter a number from 1 to $count."
+    (( raw_choice >= 1 && raw_choice <= count )) || fail "Choose a number from 1 to $count."
+    choice="${menu_actions[raw_choice - 1]}"
     return
   fi
 
@@ -84,13 +109,13 @@ select_menu() {
         fi
         ;;
       ""|$'\n'|$'\r')
-        choice=$((selected + 1))
+        choice="${menu_actions[selected]}"
         printf '\n'
         return
         ;;
       [1-9])
         if (( key <= count )); then
-          choice="$key"
+          choice="${menu_actions[key - 1]}"
           printf '\n'
           return
         fi
@@ -195,6 +220,11 @@ else
   YELLOW=""
 fi
 
+case "$LAUNCHER_THEME" in
+  green) CYAN=$'\033[32m' ;;
+  amber) CYAN=$'\033[33m' ;;
+esac
+
 leave_fullscreen() {
   if (( SCREEN_ACTIVE )); then
     printf '\033[?25h\033[?1049l'
@@ -281,7 +311,7 @@ select_menu
 leave_fullscreen
 
 case "$choice" in
-  1)
+  rollback)
     branch="$(git branch --show-current)"
     [[ "$branch" == "main" ]] || fail "Switch to the main branch before rolling back."
     git remote get-url origin >/dev/null 2>&1 || fail "A Git remote named origin is required."
@@ -307,30 +337,46 @@ case "$choice" in
     printf 'Rewind complete! GitHub Pages will restore the previous site.\n'
     exec "$ROOT/mainpage"
     ;;
-  2)
+  publish)
     exec "$ROOT/publish"
     ;;
-  3)
+  edit)
     edit_files=(
       index.html
-      showcase.html
-      games.html
-      tools.html
-      settings.html
-      settings.js
-      lockscreen.html
-      lockscreen.js
-      screensaver.html
-      screensaver.js
-      device-ui.js
-      embed.html
-      tools.js
-      stats.html
-      updates.html
-      styles.css
+      bootloader.css
+      bootloader.js
+      android/index.html
+      android/boot.html
+      android/boot.js
+      android/files.html
+      android/files.js
+      android/corrupted.html
+      android/corrupted.js
+      android/offline.js
+      android/service-worker.js
+      android/showcase.html
+      android/games.html
+      android/tools.html
+      android/settings.html
+      android/settings.js
+      android/lockscreen.html
+      android/lockscreen.js
+      android/recovery.html
+      android/recovery.js
+      android/pin-lock.js
+      android/screensaver.html
+      android/screensaver.js
+      android/device-ui.js
+      android/embed.html
+      android/tools.js
+      android/stats.html
+      android/updates.html
+      android/styles.css
       README.md
       publish
       mainpage
+      mainpage-settings.py
+      preview.py
       screensaver.py
       terminal-ui.py
     )
@@ -348,11 +394,21 @@ case "$choice" in
     printf 'Back to the launchpad.\n'
     exec "$ROOT/mainpage"
     ;;
-  4)
+  preview)
+    printf 'Starting live preview on port %s. Forward that port in VS Code, then open the preview URL.\n' "$PREVIEW_PORT"
+    printf 'Saved HTML, CSS, and script changes will refresh the browser automatically. Press Ctrl-C to return.\n'
+    python3 "$ROOT/preview.py" --port "$PREVIEW_PORT"
+    exec "$ROOT/mainpage"
+    ;;
+  settings)
+    python3 "$ROOT/mainpage-settings.py"
+    exec "$ROOT/mainpage"
+    ;;
+  screensaver)
     python3 "$ROOT/screensaver.py"
     exec "$ROOT/mainpage"
     ;;
-  5)
+  ai)
     command -v copilot >/dev/null 2>&1 || fail "Install the GitHub Copilot CLI to use the AI editor."
     edit_ai_prompt
     printf '\nStarting Copilot in this website folder. Review its work and permission requests.\n'
@@ -361,7 +417,7 @@ case "$choice" in
     fi
     exec "$ROOT/mainpage"
     ;;
-  6)
+  usage)
     command -v copilot >/dev/null 2>&1 || fail "Install the GitHub Copilot CLI to check Copilot usage."
     printf 'Starting Copilot CLI. Enter /usage to view your account plan usage and reset date.\n'
     printf 'The usage view may show credits or premium requests, depending on your plan.\n'
@@ -370,10 +426,10 @@ case "$choice" in
     fi
     exec "$ROOT/mainpage"
     ;;
-  7)
+  exit)
     printf 'Exited without changes.\n'
     ;;
   *)
-    fail "Choose a number from 1 to 7."
+    fail "Choose one of the displayed menu options."
     ;;
 esac

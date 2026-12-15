@@ -2,6 +2,12 @@
   const time = document.querySelector("#lockTime");
   const date = document.querySelector("#lockDate");
   const network = document.querySelector("#lockNetwork");
+  const pinApi = window.AndroidWebPinLock;
+  const unlockForm = document.querySelector("#unlockForm");
+  const pinEntry = document.querySelector("#lockPinEntry");
+  const pinInput = document.querySelector("#lockPinInput");
+  const pinError = document.querySelector("#lockPinError");
+  const unlockButton = document.querySelector("#unlockDevice");
 
   function updateClock() {
     const now = new Date();
@@ -35,6 +41,7 @@
         "tools.html",
         "updates.html",
         "settings.html",
+        "recovery.html",
         "embed.html",
         "stats.html"
       ];
@@ -53,13 +60,46 @@
     location.replace(destination);
   }
 
+  let pinRequired = false;
+  try {
+    pinRequired = pinApi.isSet();
+    pinEntry.hidden = !pinRequired;
+  } catch (error) {
+    pinEntry.hidden = false;
+    pinError.textContent = `PIN settings are unavailable: ${error.message}`;
+    pinInput.disabled = true;
+    unlockButton.disabled = true;
+  }
+
   updateClock();
   updateNetwork();
   window.setInterval(updateClock, 1000);
   window.addEventListener("online", updateNetwork);
   window.addEventListener("offline", updateNetwork);
-  document.querySelector("#unlockDevice").addEventListener("click", unlock);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") unlock();
+  unlockForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    pinError.textContent = "";
+    if (pinRequired) {
+      if (!/^[0-9]{4,8}$/.test(pinInput.value)) {
+        pinError.textContent = "Enter your 4–8 digit PIN.";
+        pinInput.focus();
+        return;
+      }
+      unlockButton.disabled = true;
+      try {
+        if (!await pinApi.verify(pinInput.value)) {
+          pinError.textContent = "That PIN is incorrect. Try again.";
+          pinInput.value = "";
+          pinInput.focus();
+          return;
+        }
+      } catch (error) {
+        pinError.textContent = `The PIN could not be checked: ${error.message}`;
+        return;
+      } finally {
+        unlockButton.disabled = false;
+      }
+    }
+    unlock();
   });
 })();

@@ -1,0 +1,1 @@
+This release adds an Android-style interface with app launcher, terminal, arcade games, quick tools, live device stats, screensaver, lock screen, settings, recovery simulation, and offline support. It also introduces a new bootloader, responsive themes, browser-only PIN protection, and release publishing and live-preview tools.

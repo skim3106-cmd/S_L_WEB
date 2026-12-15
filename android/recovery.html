@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6750a4" />
+    <title>Recovery | S_L Android</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="offline.js" defer></script>
+    <script src="device-ui.js" defer></script>
+    <script src="recovery.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">S_L // Android</a>
+      <nav aria-label="Apps"></nav>
+    </aside>
+
+    <div class="content">
+      <main class="settings-main recovery-main">
+        <p class="app-eyebrow">SYSTEM APP</p>
+        <h1>Recovery</h1>
+        <p>This demo only manages this website in this browser. It cannot change your phone or its system recovery.</p>
+
+        <section class="settings-card" id="androidSystemRecovery" aria-labelledby="androidSystemRecoveryHeading" hidden>
+          <div class="settings-card-icon" aria-hidden="true">⚠</div>
+          <div>
+            <h2 id="androidSystemRecoveryHeading">Android system recovery</h2>
+            <p id="androidSystemRecoveryMessage">A simulated system file is missing. Restore the demo system to boot Android again.</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="settings-action" id="restoreAndroidSystem">Restore Android</button>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="recoveryBasicsHeading">
+          <div class="settings-card-icon" aria-hidden="true">⟳</div>
+          <div>
+            <h2 id="recoveryBasicsHeading">Website recovery</h2>
+            <p>Reload the website or restore its display preferences.</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="settings-action" id="reloadWebsite">Reload website</button>
+            <a class="settings-action" href="index.html">Exit recovery</a>
+          </div>
+        </section>
+
+        <section class="settings-card" id="advancedRecovery" aria-labelledby="advancedRecoveryHeading" hidden>
+          <div class="settings-card-icon" aria-hidden="true">⚙</div>
+          <div>
+            <h2 id="advancedRecoveryHeading">Advanced settings</h2>
+            <p>These controls affect website preferences and offline support only.</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="settings-action" id="resetWebsitePreferences">Reset website preferences</button>
+            <button type="button" class="settings-action" id="checkOfflineSupport">Check offline support</button>
+          </div>
+          <p id="recoveryStatus" class="settings-update-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <p id="recoveryHint" class="settings-message" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </body>
+</html>

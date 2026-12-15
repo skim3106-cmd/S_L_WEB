@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d12" />
+    <title>Windows 11 VM | S_L_WEB</title>
+    <link rel="stylesheet" href="bootloader.css" />
+  </head>
+  <body class="bootloader-page windows-vm-page">
+    <main class="bootloader-shell windows-vm-shell">
+      <header class="bootloader-header">
+        <p>S_L // LOCAL VIRTUAL MACHINE</p>
+        <a href="index.html">Return to bootloader</a>
+      </header>
+      <section class="bootloader-terminal windows-vm-panel" aria-labelledby="windowsHeading">
+        <p class="bootloader-line">WINDOWS 11 <span>LOCAL VM</span></p>
+        <h1 id="windowsHeading">Start Windows 11</h1>
+        <p class="windows-vm-copy">
+          This boot target launches a real Windows VM on your Linux computer; it does not run Windows
+          inside this web page.
+        </p>
+        <h2>Requirements</h2>
+        <ul class="windows-vm-requirements">
+          <li>A Linux desktop with QEMU, qemu-img, swtpm, and Secure Boot OVMF firmware</li>
+          <li>A Windows 11 ISO that you provide</li>
+        </ul>
+        <p class="windows-vm-copy">
+          Download the launcher, then run it from a terminal with the ISO path:
+        </p>
+        <pre><code>bash run-windows-vm.sh /path/to/Windows11.iso</code></pre>
+        <p class="windows-vm-copy">
+          Windows files and changes are saved in the virtual disk. By default, the disk, UEFI
+          settings, and TPM state are stored in <code>~/VirtualMachines/</code>.
+        </p>
+        <p class="windows-vm-actions">
+          <a class="windows-vm-download" href="run-windows-vm.sh" download>Download VM launcher</a>
+          <a href="index.html">Back to boot options</a>
+        </p>
+      </section>
+      <footer>Windows setup and VM storage stay on your computer.</footer>
+    </main>
+  </body>
+</html>

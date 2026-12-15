@@ -1,0 +1,1 @@
+Added a Windows 11 boot target with local VM instructions and updated the launcher.

@@ -1,6 +1,7 @@
 (() => {
   const targets = [
-    { name: "Android", detail: "S_L Android", icon: "▣", href: "android/boot.html" }
+    { name: "Android", detail: "S_L Android", icon: "▣", href: "android/boot.html" },
+    { name: "Windows 11", detail: "Local QEMU VM", icon: "⊞", href: "windows.html" }
   ];
   const targetList = document.querySelector("#bootTargets");
   const status = document.querySelector("#bootStatus");

@@ -127,7 +127,7 @@ fi
 
 boot_order=c
 if (( disk_is_new )); then
-  boot_order=cd
+  boot_order=d
   printf 'New 80G sparse disk created at %s. Complete Windows Setup, then restart to boot from disk.\n' "$disk_path"
 else
   printf 'Using existing VM disk at %s.\n' "$disk_path"

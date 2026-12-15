@@ -177,3 +177,76 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.windows-vm-page {
+  overflow-y: auto;
+}
+
+.windows-vm-shell {
+  justify-content: center;
+  gap: 24px;
+}
+
+.windows-vm-shell .bootloader-header a,
+.windows-vm-actions a {
+  color: #b6f2c5;
+}
+
+.windows-vm-shell .bootloader-header a:focus-visible,
+.windows-vm-actions a:focus-visible {
+  outline: 2px solid #70d997;
+  outline-offset: 4px;
+}
+
+.windows-vm-panel {
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+.windows-vm-panel h1 {
+  margin-bottom: 20px;
+}
+
+.windows-vm-panel h2 {
+  margin: 28px 0 10px;
+  color: #e0ffe8;
+  font-size: 16px;
+}
+
+.windows-vm-copy,
+.windows-vm-requirements {
+  color: #b6c8bd;
+  line-height: 1.6;
+}
+
+.windows-vm-requirements {
+  padding-left: 22px;
+}
+
+.windows-vm-panel pre {
+  overflow-x: auto;
+  padding: 14px;
+  border: 1px solid rgba(112, 217, 151, 0.24);
+  background: #080d12;
+  color: #d7ecb0;
+  line-height: 1.5;
+}
+
+.windows-vm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin: 28px 0 0;
+}
+
+.windows-vm-download {
+  padding: 10px 14px;
+  border: 1px solid #70d997;
+  background: #10251b;
+  text-decoration: none;
+}
+
+.windows-vm-download:hover {
+  background: #183a28;
+}

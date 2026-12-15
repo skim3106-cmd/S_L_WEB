@@ -343,6 +343,7 @@ case "$choice" in
   edit)
     edit_files=(
       index.html
+      windows.html
       bootloader.css
       bootloader.js
       android/index.html

@@ -4,7 +4,12 @@ A browser-based collection of interactive operating-system simulations, games, a
 
 Website: https://skim3106-cmd.github.io/S_L_WEB/
 
+## Windows VM validation
+
+Shell syntax and launcher help checks pass. I couldn’t boot the VM here because this environment has no QEMU tools, graphical session, or Windows ISO.
+
 ## Updates
+- **4.0.2** — Added a Windows 11 boot target with local VM instructions and updated the launcher\.
 - **4.0.1** — Added a Windows 11 QEMU launcher with a persistent virtual disk, UEFI settings, and TPM state\.
 
 - **4.0.0** — Added the local Windows 11 VM launcher and improved the launchpad.

@@ -279,6 +279,7 @@ git add -- \
   bootloader.css \
   bootloader.js \
   index.html \
+  windows.html \
   mainpage \
   mainpage-settings.py \
   publish \

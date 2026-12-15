@@ -283,6 +283,7 @@ git add -- \
   mainpage-settings.py \
   publish \
   preview.py \
+  run-windows-vm.sh \
   screensaver.py \
   terminal-ui.py \
   "$update_file"

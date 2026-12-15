@@ -374,6 +374,7 @@ case "$choice" in
       android/styles.css
       README.md
       publish
+      run-windows-vm.sh
       mainpage
       mainpage-settings.py
       preview.py

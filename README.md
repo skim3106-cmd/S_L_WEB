@@ -70,6 +70,7 @@ The scripts require Git, Python 3, nano, a configured `origin` remote, and
 permission to push to the repository.
 
 ## Updates
+- **4.0.0** — Vetter labchpad
 - **3.0.0** — This release adds an Android\-style interface with app launcher, terminal, arcade games, quick tools, live device stats, screensaver, lock screen, settings, recovery simulation, and offline support\. It also introduces a new bootloader, responsive themes, browser\-only PIN protection, and release publishing and live\-preview tools\.
 - **2.0.0** — Android and grouped pages\.
 - **1.3.0** — update
